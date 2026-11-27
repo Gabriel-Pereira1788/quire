@@ -77,27 +77,42 @@ final class PersistenceTests: XCTestCase {
         try documents.prepare()
         let id = UUID()
         try documents.writeBody(id, "text")
-        conversations.save([makeMessage("hi")], for: id)
+        try conversations.save([makeMessage("hi")], for: id)
 
         documents.removeDocument(id)
 
         XCTAssertEqual(documents.readBody(id), "")
-        XCTAssertEqual(conversations.load(for: id), [])
+        XCTAssertEqual(try conversations.load(for: id), [])
     }
 
     // MARK: ConversationRepository
 
-    func test_load_whenFileMissing_returnsEmpty() {
-        XCTAssertEqual(ConversationRepository(directory: makeDirectory()).load(for: UUID()), [])
+    func test_load_whenFileMissing_returnsEmpty() throws {
+        XCTAssertEqual(try ConversationRepository(directory: makeDirectory()).load(for: UUID()), [])
     }
 
-    func test_load_whenFileIsCorrupt_returnsEmptySilently() throws {
+    func test_load_whenFileIsCorrupt_throwsCorruptConversation() throws {
         let directory = makeDirectory()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let id = UUID()
         try Data("not json".utf8).write(to: directory.appendingPathComponent("\(id.uuidString).chat.json"))
 
-        XCTAssertEqual(ConversationRepository(directory: directory).load(for: id), [])
+        XCTAssertThrowsError(try ConversationRepository(directory: directory).load(for: id)) {
+            XCTAssertEqual($0 as? StorageError, .corruptConversation)
+        }
+    }
+
+    func test_load_whenFileIsCorrupt_keepsACopyOfTheOriginal() throws {
+        let directory = makeDirectory()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let id = UUID()
+        let file = directory.appendingPathComponent("\(id.uuidString).chat.json")
+        try Data("not json".utf8).write(to: file)
+
+        _ = try? ConversationRepository(directory: directory).load(for: id)
+
+        let backup = try String(contentsOf: file.appendingPathExtension("corrupt"), encoding: .utf8)
+        XCTAssertEqual(backup, "not json")
     }
 
     func test_save_thenLoad_roundTripsMessagesWithProposal() throws {
@@ -109,19 +124,17 @@ final class PersistenceTests: XCTestCase {
         let messages = [makeMessage("Hi"), makeMessage("Hello", proposal: proposal)]
         let id = UUID()
 
-        sut.save(messages, for: id)
+        try sut.save(messages, for: id)
 
-        XCTAssertEqual(sut.load(for: id), messages)
+        XCTAssertEqual(try sut.load(for: id), messages)
     }
 
-    func test_save_whenDirectoryMissing_failsSilently() {
-        let directory = makeDirectory()
-        let sut = ConversationRepository(directory: directory)
-        let id = UUID()
+    func test_save_whenDirectoryMissing_throwsUnwritable() {
+        let sut = ConversationRepository(directory: makeDirectory())
 
-        sut.save([makeMessage("Hi")], for: id)
-
-        XCTAssertEqual(sut.load(for: id), [])
+        XCTAssertThrowsError(try sut.save([makeMessage("Hi")], for: UUID())) {
+            guard case .unwritable = $0 as? StorageError else { return XCTFail("unexpected \($0)") }
+        }
     }
 
     func test_conversations_areKeptPerDocument() throws {
@@ -131,9 +144,9 @@ final class PersistenceTests: XCTestCase {
         let a = UUID(), b = UUID()
         let message = makeMessage("only in a")
 
-        sut.save([message], for: a)
+        try sut.save([message], for: a)
 
-        XCTAssertEqual(sut.load(for: a), [message])
-        XCTAssertEqual(sut.load(for: b), [])
+        XCTAssertEqual(try sut.load(for: a), [message])
+        XCTAssertEqual(try sut.load(for: b), [])
     }
 }

@@ -34,8 +34,18 @@ final class AssistantViewModelTests: XCTestCase {
     /// In-memory conversations: view model tests never touch disk.
     private final class ConversationStoreFake: ConversationStoring {
         var saved: [UUID: [ChatMessage]] = [:]
-        func load(for documentID: UUID) -> [ChatMessage] { saved[documentID] ?? [] }
-        func save(_ messages: [ChatMessage], for documentID: UUID) { saved[documentID] = messages }
+        var loadError: StorageError?
+        var saveError: StorageError?
+
+        func load(for documentID: UUID) throws -> [ChatMessage] {
+            if let loadError { throw loadError }
+            return saved[documentID] ?? []
+        }
+
+        func save(_ messages: [ChatMessage], for documentID: UUID) throws {
+            if let saveError { throw saveError }
+            saved[documentID] = messages
+        }
     }
 
     private let documentID = UUID()
@@ -117,6 +127,40 @@ final class AssistantViewModelTests: XCTestCase {
 
         XCTAssertEqual(sut.messages.map(\.id), saved.map(\.id))
         XCTAssertEqual(sut.messages.first?.text, "Hello")
+    }
+
+    func test_bind_whenConversationIsCorrupt_startsEmptyAndExplainsWhy() {
+        let store = ConversationStoreFake()
+        store.loadError = .corruptConversation
+        let sut = makeViewModel(store: store)
+
+        sut.bind(to: documentID)
+
+        XCTAssertEqual(sut.messages, [])
+        XCTAssertEqual(sut.lastError, "This conversation couldn’t be read. A copy of the file was kept next to it.")
+    }
+
+    func test_bind_whenLoadFailsForAnotherReason_reportsGenericError() {
+        let store = ConversationStoreFake()
+        store.loadError = .unreadable("denied")
+        let sut = makeViewModel(store: store)
+
+        sut.bind(to: documentID)
+
+        XCTAssertEqual(sut.lastError, "This conversation couldn’t be loaded.")
+    }
+
+    func test_send_whenSaveFails_keepsMessagesInMemoryAndReportsError() async {
+        let store = ConversationStoreFake()
+        store.saveError = .unwritable("disk full")
+        let (sut, _) = makeSUT(store: store)
+        sut.draft = "Hello"
+
+        sut.send(title: "T", body: "B")
+        await waitUntilIdle(sut)
+
+        XCTAssertEqual(sut.messages.map(\.role), [.user, .assistant])
+        XCTAssertEqual(sut.lastError, "This conversation couldn’t be saved. It is only kept in memory for now.")
     }
 
     func test_bind_whenDocumentChanges_resetsTransientState() {

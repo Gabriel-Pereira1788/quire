@@ -14,6 +14,16 @@ public protocol DocumentStoring {
 
 /// Where a document's assistant conversation lives. Callers address it by document ID only.
 public protocol ConversationStoring {
-    func load(for documentID: UUID) -> [ChatMessage]
-    func save(_ messages: [ChatMessage], for documentID: UUID)
+    /// A document with no saved conversation yields `[]`. An unreadable one throws.
+    func load(for documentID: UUID) throws -> [ChatMessage]
+    func save(_ messages: [ChatMessage], for documentID: UUID) throws
+}
+
+/// What went wrong in storage, in terms callers can act on (never raw `Foundation` errors).
+public enum StorageError: Error, Equatable {
+    /// The conversation file exists but could not be decoded. The original is kept beside it
+    /// as `<name>.corrupt` so it is never silently overwritten.
+    case corruptConversation
+    case unreadable(String)
+    case unwritable(String)
 }

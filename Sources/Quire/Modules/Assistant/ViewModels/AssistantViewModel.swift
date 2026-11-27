@@ -60,7 +60,15 @@ final class AssistantViewModel: ObservableObject {
         draft = ""
         pendingQuote = nil
         lastError = nil
-        messages = id.map(conversations.load(for:)) ?? []
+        messages = []
+        guard let id else { return }
+        do {
+            messages = try conversations.load(for: id)
+        } catch StorageError.corruptConversation {
+            lastError = "This conversation couldn’t be read. A copy of the file was kept next to it."
+        } catch {
+            lastError = "This conversation couldn’t be loaded."
+        }
     }
 
     func clear() {
@@ -175,6 +183,10 @@ final class AssistantViewModel: ObservableObject {
 
     private func persist() {
         guard let documentID else { return }
-        conversations.save(messages, for: documentID)
+        do {
+            try conversations.save(messages, for: documentID)
+        } catch {
+            lastError = "This conversation couldn’t be saved. It is only kept in memory for now."
+        }
     }
 }

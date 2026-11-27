@@ -10,16 +10,35 @@ public struct ConversationRepository: ConversationStoring {
         paths = StoragePaths(directory: directory ?? DocumentRepository.defaultDirectory)
     }
 
-    public func load(for documentID: UUID) -> [ChatMessage] {
-        guard let data = try? Data(contentsOf: paths.conversationURL(documentID)) else { return [] }
+    public func load(for documentID: UUID) throws -> [ChatMessage] {
+        let url = paths.conversationURL(documentID)
+        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
+        let data: Data
+        do { data = try Data(contentsOf: url) } catch { throw StorageError.unreadable(error.localizedDescription) }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([ChatMessage].self, from: data)) ?? []
+        do {
+            return try decoder.decode([ChatMessage].self, from: data)
+        } catch {
+            keepCorruptCopy(of: url)
+            throw StorageError.corruptConversation
+        }
     }
 
-    public func save(_ messages: [ChatMessage], for documentID: UUID) {
+    public func save(_ messages: [ChatMessage], for documentID: UUID) throws {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        try? encoder.encode(messages).write(to: paths.conversationURL(documentID), options: .atomic)
+        do {
+            try encoder.encode(messages).write(to: paths.conversationURL(documentID), options: .atomic)
+        } catch {
+            throw StorageError.unwritable(error.localizedDescription)
+        }
+    }
+
+    /// Best effort: if the copy fails the original is still untouched until the next save.
+    private func keepCorruptCopy(of url: URL) {
+        let backup = url.appendingPathExtension("corrupt")
+        try? FileManager.default.removeItem(at: backup)
+        try? FileManager.default.copyItem(at: url, to: backup)
     }
 }
