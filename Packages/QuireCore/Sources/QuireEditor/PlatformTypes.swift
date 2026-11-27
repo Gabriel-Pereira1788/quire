@@ -26,6 +26,22 @@ extension PlatformFont {
         #endif
     }
 
+    var isBold: Bool {
+        #if canImport(UIKit)
+        fontDescriptor.symbolicTraits.contains(.traitBold)
+        #else
+        fontDescriptor.symbolicTraits.contains(.bold)
+        #endif
+    }
+
+    var isItalic: Bool {
+        #if canImport(UIKit)
+        fontDescriptor.symbolicTraits.contains(.traitItalic)
+        #else
+        fontDescriptor.symbolicTraits.contains(.italic)
+        #endif
+    }
+
     static func mono(_ size: CGFloat) -> PlatformFont {
         monospacedSystemFont(ofSize: size, weight: .regular)
     }

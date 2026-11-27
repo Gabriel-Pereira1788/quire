@@ -44,6 +44,14 @@ final class MarkdownStylerTests: XCTestCase {
         XCTAssertEqual(color(storage, at: 3), EditorTheme.Colors.heading)
     }
 
+    func test_style_whenBold_isNotAlsoItalic() {
+        XCTAssertEqual(font(styled("**bold**"), at: 3)?.isItalic, false)
+    }
+
+    func test_style_whenSingleEmphasis_isItalic() {
+        XCTAssertEqual(font(styled("an *idea* here"), at: 5)?.isItalic, true)
+    }
+
     func test_style_whenInlineCode_usesCodeFont() {
         XCTAssertEqual(font(styled("a `code` b"), at: 4)?.pointSize, EditorTheme.Fonts.code.pointSize)
     }

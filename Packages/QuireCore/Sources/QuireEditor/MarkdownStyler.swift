@@ -14,7 +14,7 @@ import AppKit
 
     private static let heading = makeRegex(#"^(#{1,6})([ \t]+)(.*)$"#, options: .anchorsMatchLines)
     private static let bold = makeRegex(#"(\*\*|__)(?=\S)(.+?)(?<=\S)\1"#)
-    private static let italic = makeRegex(#"(?<![\*\w])([\*_])(?=\S)(.+?)(?<=\S)\1(?![\*\w])"#)
+    private static let italic = makeRegex(#"(?<![\*\w])([\*_])(?![\s\*_])(.+?)(?<=\S)\1(?![\*\w])"#)
     private static let code = makeRegex(#"`([^`\n]+)`"#)
     private static let link = makeRegex(#"\[([^\]\n]+)\]\(([^)\s]+)\)"#)
     private static let listItem = makeRegex(#"^([ \t]*)([-*+]|\d+\.)([ \t]+)"#, options: .anchorsMatchLines)
@@ -118,7 +118,7 @@ import AppKit
             guard let match else { return }
             let current = storage.attribute(.font, at: match.range(at: 2).location, effectiveRange: nil) as? PlatformFont
             let size = current?.pointSize ?? EditorTheme.Fonts.proseSize
-            let isBold = current?.fontDescriptor.symbolicTraits.contains(.bold) ?? false
+            let isBold = current?.isBold ?? false
             storage.addAttribute(.font, value: EditorTheme.Fonts.serif(size, weight: isBold ? .semibold : .regular, italic: true),
                                  range: match.range(at: 2))
             dimDelimiters(storage, whole: match.range, inner: match.range(at: 2))
