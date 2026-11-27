@@ -1,10 +1,9 @@
 // swiftlint:disable identifier_name type_name
 // Why: t-shirt scale names (xs…xl) and the `Q` namespace are the design system's public vocabulary.
-import SwiftUI
 
-// MARK: - Quire design tokens
-// Semantic tokens only. Views never use raw hex values or magic numbers;
-// they reference these. Values mirror the "Design system" artboard.
+// Semantic tokens only. Views never use raw hex values or magic numbers; they reference these.
+
+import SwiftUI
 
 extension SwiftUI.Color {
     public init(hex: UInt32, alpha: Double = 1) {
@@ -16,83 +15,59 @@ extension SwiftUI.Color {
     }
 }
 
-/// Raw palette. Views use `Q.Color`; only platform bridges (e.g. AppKit text colors) read it directly.
-public enum Palette {
-    public static let canvas: UInt32 = 0x151517
-    public static let sidebar: UInt32 = 0x1B1B1E
-    public static let assistant: UInt32 = 0x19191C
-    public static let field: UInt32 = 0x141416
-    public static let raised: UInt32 = 0x232327
-    public static let menu: UInt32 = 0x202024
-    public static let hover: UInt32 = 0x26262B
-    public static let rowSelected: UInt32 = 0x2A2B33
-
-    public static let textPrimary: UInt32 = 0xE8E6E3
-    public static let textProse: UInt32 = 0xDEDCD8
-    public static let textHeading: UInt32 = 0xF0EEEA
-    public static let textSecondary: UInt32 = 0xA3A1A8
-    public static let textTertiary: UInt32 = 0x8A8890
-    public static let textSyntax: UInt32 = 0x5E5C63
-
-    public static let border: UInt32 = 0x2A2A2F
-    public static let borderSubtle: UInt32 = 0x222226
-    public static let borderStrong: UInt32 = 0x34343A
-
-    public static let accent: UInt32 = 0x8FA7E8
-    public static let accentHover: UInt32 = 0xA3B7EE
-    public static let accentText: UInt32 = 0xA9BCEF
-    public static let onAccent: UInt32 = 0x0F1220
-
-    public static let insertedText: UInt32 = 0xC4D1F4
-    public static let removed: UInt32 = 0xE08A60
-    public static let removedText: UInt32 = 0xF0B494
-    public static let notice: UInt32 = 0xE2B97A
-    public static let noticeBorder: UInt32 = 0x4A3F2E
-    public static let noticeFill: UInt32 = 0x221E18
-    public static let danger: UInt32 = 0xC4553F
-    public static let dangerText: UInt32 = 0xF0A58F
-    public static let dangerFill: UInt32 = 0x241816
-    public static let dangerBorder: UInt32 = 0x5A3329
-}
-
 public enum Q {
     public enum Color {
-        public static let canvas = SwiftUI.Color(hex: Palette.canvas)
-        public static let sidebar = SwiftUI.Color(hex: Palette.sidebar)
-        public static let assistant = SwiftUI.Color(hex: Palette.assistant)
-        public static let field = SwiftUI.Color(hex: Palette.field)
-        public static let raised = SwiftUI.Color(hex: Palette.raised)
-        public static let menu = SwiftUI.Color(hex: Palette.menu)
-        public static let hover = SwiftUI.Color(hex: Palette.hover)
-        public static let rowSelected = SwiftUI.Color(hex: Palette.rowSelected)
+        public static let paper = SwiftUI.Color(Palette.paper)
+        public static let surface = SwiftUI.Color(Palette.surface)
+        public static let card = SwiftUI.Color(Palette.card)
+        public static let hairline = SwiftUI.Color(Palette.hairline)
+        public static let ink = SwiftUI.Color(Palette.ink)
+        public static let ink2 = SwiftUI.Color(Palette.ink2)
+        public static let mark = SwiftUI.Color(Palette.mark)
+        public static let pencil = SwiftUI.Color(Palette.pencil)
+        public static let newIdea = SwiftUI.Color(Palette.newIdea)
+        public static let newIdeaFill = SwiftUI.Color(Palette.newIdeaFill)
+        public static let error = SwiftUI.Color(Palette.error)
+        public static let selection = SwiftUI.Color(Palette.selection)
+        public static let fill = SwiftUI.Color(Palette.fill)
+        public static let userBubble = SwiftUI.Color(Palette.userBubble)
 
-        public static let textPrimary = SwiftUI.Color(hex: Palette.textPrimary)
-        public static let textProse = SwiftUI.Color(hex: Palette.textProse)
-        public static let textHeading = SwiftUI.Color(hex: Palette.textHeading)
-        public static let textSecondary = SwiftUI.Color(hex: Palette.textSecondary)
-        public static let textTertiary = SwiftUI.Color(hex: Palette.textTertiary)
+        public static let canvas = paper
+        public static let sidebar = surface
+        public static let assistant = surface
+        public static let field = card
+        public static let raised = card
+        public static let menu = surface
+        public static let hover = fill
+        public static let rowSelected = SwiftUI.Color(Palette.rowSelected)
 
-        public static let border = SwiftUI.Color(hex: Palette.border)
-        public static let borderSubtle = SwiftUI.Color(hex: Palette.borderSubtle)
-        public static let borderStrong = SwiftUI.Color(hex: Palette.borderStrong)
+        public static let textPrimary = ink
+        public static let textProse = ink
+        public static let textHeading = ink
+        public static let textSecondary = ink2
+        public static let textTertiary = ink2
 
-        public static let accent = SwiftUI.Color(hex: Palette.accent)
-        public static let accentHover = SwiftUI.Color(hex: Palette.accentHover)
-        public static let accentText = SwiftUI.Color(hex: Palette.accentText)
-        public static let onAccent = SwiftUI.Color(hex: Palette.onAccent)
+        public static let border = hairline
+        public static let borderSubtle = hairline
+        public static let borderStrong = SwiftUI.Color(Palette.fieldBorder)
 
-        public static let insertedText = SwiftUI.Color(hex: Palette.insertedText)
-        public static let insertedFill = SwiftUI.Color(hex: Palette.accent, alpha: 0.20)
-        public static let removedText = SwiftUI.Color(hex: Palette.removedText)
-        public static let removedFill = SwiftUI.Color(hex: Palette.removed, alpha: 0.18)
+        public static let accent = SwiftUI.Color(Palette.accent)
+        public static let accentHover = SwiftUI.Color(Palette.accentHover)
+        public static let accentText = accent
+        public static let onAccent = SwiftUI.Color(Palette.onAccent)
 
-        public static let notice = SwiftUI.Color(hex: Palette.notice)
-        public static let noticeBorder = SwiftUI.Color(hex: Palette.noticeBorder)
-        public static let noticeFill = SwiftUI.Color(hex: Palette.noticeFill)
-        public static let danger = SwiftUI.Color(hex: Palette.danger)
-        public static let dangerText = SwiftUI.Color(hex: Palette.dangerText)
-        public static let dangerFill = SwiftUI.Color(hex: Palette.dangerFill)
-        public static let dangerBorder = SwiftUI.Color(hex: Palette.dangerBorder)
+        public static let insertedText = SwiftUI.Color(Palette.inserted)
+        public static let insertedFill = SwiftUI.Color(Palette.insertedFill)
+        public static let removedText = SwiftUI.Color(Palette.removed)
+        public static let removedFill = SwiftUI.Color(Palette.removedFill)
+
+        public static let notice = newIdea
+        public static let noticeBorder = SwiftUI.Color(Palette.noticeBorder)
+        public static let noticeFill = SwiftUI.Color(Palette.noticeFill)
+        public static let danger = error
+        public static let dangerText = error
+        public static let dangerFill = SwiftUI.Color(Palette.errorFill)
+        public static let dangerBorder = SwiftUI.Color(Palette.errorBorder)
     }
 
     public enum Space {
@@ -115,6 +90,9 @@ public enum Q {
         public static let lg: CGFloat = 8
         public static let xl: CGFloat = 10
         public static let xxl: CGFloat = 12
+        public static let button: CGFloat = 13
+        public static let sheet: CGFloat = 16
+        public static let field: CGFloat = 22
     }
 
     public enum Size {
@@ -122,12 +100,12 @@ public enum Q {
         public static let controlSmall: CGFloat = 24
         public static let toolbar: CGFloat = 52
         public static let sidebarMin: CGFloat = 220
-        public static let sidebarIdeal: CGFloat = 260
+        public static let sidebarIdeal: CGFloat = 250
         public static let sidebarMax: CGFloat = 320
         public static let assistantMin: CGFloat = 300
-        public static let assistantIdeal: CGFloat = 360
+        public static let assistantIdeal: CGFloat = 340
         public static let assistantMax: CGFloat = 440
-        public static let measure: CGFloat = 660   // ≈ 68ch at prose.body
+        public static let measure: CGFloat = 640
         public static let hairline: CGFloat = 1
     }
 
