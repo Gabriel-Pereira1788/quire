@@ -51,10 +51,8 @@ struct AssistantPanel: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
-                    if assistant.isDemo {
-                        QBanner(tone: .notice, title: "Modo demonstração.", message: "A IA não lê seu texto.")
-                    }
-                    if assistant.messages.isEmpty { emptyState }
+                    emptyState
+                    if !assistant.messages.isEmpty { Hairline(color: Q.Color.border) }
                     ForEach(assistant.messages) { message in
                         MessageView(message: message).id(message.id)
                     }
@@ -79,6 +77,9 @@ struct AssistantPanel: View {
 
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: Q.Space.l) {
+            if assistant.isDemo {
+                QBanner(tone: .notice, title: "Modo demonstração.", message: "A IA não lê seu texto.")
+            }
             Text("Pergunte sobre o texto ou selecione um trecho. Eu não altero nada: "
                  + "o que eu sugerir vira uma proposta para você revisar.")
                 .font(Q.Font.body).lineSpacing(3).foregroundStyle(Q.Color.pencil)

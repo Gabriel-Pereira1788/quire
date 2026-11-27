@@ -23,7 +23,7 @@ struct DocumentRow: View {
         }
         .padding(.horizontal, Q.Space.l)
         .padding(.vertical, 7)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
         .background(background, in: RoundedRectangle(cornerRadius: 7))
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)

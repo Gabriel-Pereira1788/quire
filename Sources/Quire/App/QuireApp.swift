@@ -29,7 +29,7 @@ struct QuireApp: App {
                 .onAppear { delegate.onTerminate = { [model] in MainActor.assumeIsolated { model.store.flush() } } }
         }
         .defaultSize(width: 1440, height: 900)
-        .windowToolbarStyle(.unified(showsTitle: false))
+        .windowStyle(.hiddenTitleBar)
         .commands { QuireCommands(model: model) }
 
         Settings {
@@ -43,7 +43,6 @@ struct QuireCommands: Commands {
     @ObservedObject var model: AppCoordinator
 
     var body: some Commands {
-        SidebarCommands()          // View ▸ Show/Hide Sidebar  ⌃⌘S
         TextEditingCommands()
 
         CommandGroup(replacing: .newItem) {
@@ -65,6 +64,8 @@ struct QuireCommands: Commands {
                 .keyboardShortcut("s")
         }
         CommandGroup(after: .sidebar) {
+            Button(model.sidebarVisible ? "Ocultar barra lateral" : "Mostrar barra lateral") { model.toggleSidebar() }
+                .keyboardShortcut("s", modifiers: [.command, .control])
             Button(model.assistantVisible ? "Ocultar assistente" : "Mostrar assistente") { model.toggleAssistant() }
                 .keyboardShortcut("0", modifiers: [.command, .option])
         }

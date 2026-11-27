@@ -14,10 +14,10 @@ struct LibrarySidebar: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            header
             QSearchField(text: $query, focus: $searchFocused)
                 .padding(.horizontal, Q.Space.l)
-                .padding(.top, Q.Space.m)
-                .padding(.bottom, Q.Space.l)
+                .padding(.bottom, Q.Space.l - 2)
             if model.store.documents.isEmpty {
                 emptyLibrary
             } else if results.isEmpty {
@@ -28,6 +28,17 @@ struct LibrarySidebar: View {
         }
         .background(Q.Color.sidebar)
         .onChange(of: model.searchFocusRequest) { searchFocused = true }
+    }
+
+    private var header: some View {
+        HStack {
+            Spacer()
+            QIconButton(systemImage: "sidebar.left", label: "Ocultar barra lateral", shortcutHint: "⌃⌘S") {
+                model.toggleSidebar()
+            }
+        }
+        .padding(.horizontal, Q.Space.l)
+        .frame(height: WindowChrome.headerHeight)
     }
 
     private var list: some View {

@@ -20,6 +20,9 @@ final class AppCoordinator: ObservableObject {
     @Published var assistantVisible: Bool = UserDefaults.standard.object(forKey: "ui.assistantVisible") as? Bool ?? true {
         didSet { UserDefaults.standard.set(assistantVisible, forKey: "ui.assistantVisible") }
     }
+    @Published var sidebarVisible: Bool = UserDefaults.standard.object(forKey: "ui.sidebarVisible") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(sidebarVisible, forKey: "ui.sidebarVisible") }
+    }
     @Published var selection: EditorSelection = .none
     @Published var reviewing: Proposal?
     @Published var applyError: String?
@@ -75,6 +78,10 @@ final class AppCoordinator: ObservableObject {
     }
 
     // MARK: Assistant
+
+    func toggleSidebar() {
+        withAnimation(Q.Motion.panel) { sidebarVisible.toggle() }
+    }
 
     func toggleAssistant() {
         withAnimation(Q.Motion.panel) { assistantVisible.toggle() }

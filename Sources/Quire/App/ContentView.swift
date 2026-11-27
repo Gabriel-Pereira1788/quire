@@ -3,27 +3,24 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var model: AppCoordinator
-    @State private var columns: NavigationSplitViewVisibility = .all
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $columns) {
-            LibrarySidebar()
-                .navigationSplitViewColumnWidth(min: Q.Size.sidebarMin, ideal: Q.Size.sidebarIdeal, max: Q.Size.sidebarMax)
-        } detail: {
-            Group {
-                if let doc = model.current {
-                    EditorView(doc: doc)
-                        .id(doc.id)
-                } else {
-                    WelcomeView()
-                }
+        HStack(spacing: 0) {
+            if model.sidebarVisible {
+                LibrarySidebar().frame(width: Q.Size.sidebarIdeal)
+                divider
             }
-            .background(Q.Color.canvas)
+            MainColumn().frame(maxWidth: .infinity)
+            if model.assistantVisible {
+                divider
+                AssistantPanel().frame(width: Q.Size.assistantIdeal)
+            }
         }
-        .inspector(isPresented: $model.assistantVisible) {
-            AssistantPanel()
-                .inspectorColumnWidth(min: Q.Size.assistantMin, ideal: Q.Size.assistantIdeal, max: Q.Size.assistantMax)
-        }
+        .ignoresSafeArea()
+        .background(Q.Color.canvas)
+        .background(WindowChrome())
+        .animation(Q.Motion.panel, value: model.sidebarVisible)
+        .animation(Q.Motion.panel, value: model.assistantVisible)
         .sheet(item: $model.reviewing) { proposal in
             CompareSheet(proposal: proposal)
                 .environmentObject(model)
@@ -50,6 +47,12 @@ struct ContentView: View {
             Text(model.store.loadError ?? "")
         }
         .tint(Q.Color.accent)
+    }
+}
+
+extension ContentView {
+    private var divider: some View {
+        Rectangle().fill(Q.Color.border).frame(width: Q.Size.hairline)
     }
 }
 
