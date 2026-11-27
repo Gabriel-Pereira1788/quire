@@ -85,8 +85,8 @@ struct AssistantPanel: View {
                                 message: assistant.demoReason ?? "Replies are labelled sample text.")
                     }
                     if assistant.messages.isEmpty { emptyState }
-                    ForEach(assistant.messages) { m in
-                        MessageView(message: m).id(m.id)
+                    ForEach(assistant.messages) { message in
+                        MessageView(message: message).id(message.id)
                     }
                     if assistant.isWorking {
                         HStack(spacing: Q.Space.m) {
@@ -227,7 +227,7 @@ struct MessageView: View {
                     .foregroundStyle(Q.Color.textProse)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
-                if let p = message.proposal { ProposalCard(proposal: p) }
+                if let proposal = message.proposal { ProposalCard(proposal: proposal) }
                 if message.isDemo && message.proposal == nil {
                     Text("Sample response — demo mode").font(.system(size: 10.5)).foregroundStyle(Q.Color.textTertiary)
                 }
@@ -235,9 +235,9 @@ struct MessageView: View {
         }
     }
 
-    static func markdown(_ s: String) -> AttributedString {
-        (try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-            ?? AttributedString(s)
+    static func markdown(_ text: String) -> AttributedString {
+        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+            ?? AttributedString(text)
     }
 }
 

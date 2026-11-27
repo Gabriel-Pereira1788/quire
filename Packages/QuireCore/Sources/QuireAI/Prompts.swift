@@ -25,10 +25,10 @@ public enum Prompts {
     }
 
     public static func chat(question: String, quote: String?, title: String, body: String) -> String {
-        var s = documentContext(title: title, body: body)
-        if let quote { s += "\n<selected_passage>\n\(quote)\n</selected_passage>" }
-        s += "\n\n\(question)"
-        return s
+        var prompt = documentContext(title: title, body: body)
+        if let quote { prompt += "\n<selected_passage>\n\(quote)\n</selected_passage>" }
+        prompt += "\n\n\(question)"
+        return prompt
     }
 
     public static func improve(passage: String, title: String, body: String) -> String {

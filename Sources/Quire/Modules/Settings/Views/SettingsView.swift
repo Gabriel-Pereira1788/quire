@@ -38,7 +38,11 @@ struct SettingsView: View {
             } header: {
                 Text("OpenRouter")
             } footer: {
-                Text("Your key is stored in the macOS Keychain. Documents are sent to the provider only when you ask the assistant something. Without a key, Quire runs in clearly labelled demo mode. Model field accepts any OpenRouter model id, e.g. \"anthropic/claude-sonnet-4.5\" — \"openrouter/auto\" lets OpenRouter pick.")
+                Text("Your key is stored in the macOS Keychain. " +
+                     "Documents are sent to the provider only when you ask the assistant something. " +
+                     "Without a key, Quire runs in clearly labelled demo mode. " +
+                     "Model field accepts any OpenRouter model id, e.g. " +
+                     "\"anthropic/claude-sonnet-4.5\" — \"openrouter/auto\" lets OpenRouter pick.")
                     .font(Q.Font.caption).foregroundStyle(Q.Color.textTertiary)
             }
             HStack {

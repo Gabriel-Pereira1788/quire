@@ -90,10 +90,10 @@ final class AppCoordinator: ObservableObject {
             assistant.improve(passage: passage, range: range, title: doc.title, body: body)
         case .compare:
             reviewOnResolve = true
-            assistant.improve(passage: passage, range: range, title: doc.title, body: body) { [weak self] p in
+            assistant.improve(passage: passage, range: range, title: doc.title, body: body) { [weak self] proposal in
                 guard let self, self.reviewOnResolve else { return }
                 self.reviewOnResolve = false
-                self.reviewing = p
+                self.reviewing = proposal
             }
         case .develop:
             assistant.develop(passage: passage, title: doc.title, body: body)
@@ -110,21 +110,21 @@ final class AppCoordinator: ObservableObject {
 
     // MARK: Review & apply
 
-    func review(_ p: Proposal) { reviewing = p }
+    func review(_ proposal: Proposal) { reviewing = proposal }
 
-    func apply(_ p: Proposal, revised: String) {
-        let ok = editor.replace(original: p.original, at: p.range, with: revised,
+    func apply(_ proposal: Proposal, revised: String) {
+        let ok = editor.replace(original: proposal.original, at: proposal.range, with: revised,
                                 actionName: "Apply Suggestion")
         if ok {
-            assistant.setStatus(.applied, for: p.id, revised: revised)
+            assistant.setStatus(.applied, for: proposal.id, revised: revised)
             reviewing = nil
         } else {
             applyError = "The original passage has changed since this suggestion was made, so it wasn’t applied. Your text is untouched."
         }
     }
 
-    func discard(_ p: Proposal) {
-        assistant.setStatus(.discarded, for: p.id)
+    func discard(_ proposal: Proposal) {
+        assistant.setStatus(.discarded, for: proposal.id)
         reviewing = nil
         editor.focus()
     }

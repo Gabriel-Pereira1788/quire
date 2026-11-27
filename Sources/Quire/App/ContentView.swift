@@ -30,7 +30,7 @@ struct ContentView: View {
         }
         .alert("Delete document?",
                isPresented: Binding(get: { model.pendingDeleteID != nil }, set: { if !$0 { model.pendingDeleteID = nil } }),
-               presenting: model.pendingDeleteID.flatMap { id in model.store.documents.first { $0.id == id } }) { doc in
+               presenting: model.pendingDeleteID.flatMap { id in model.store.documents.first { $0.id == id } }) { _ in
             Button("Move to Trash", role: .destructive) { model.confirmDelete() }
             Button("Cancel", role: .cancel) { model.pendingDeleteID = nil }
         } message: { doc in

@@ -71,7 +71,7 @@ extension ButtonStyle where Self == QButtonStyle {
 struct QIconButton: View {
     let systemImage: String
     let label: String
-    var shortcutHint: String? = nil
+    var shortcutHint: String?
     let action: () -> Void
     @State private var hovering = false
 
@@ -190,12 +190,12 @@ struct ThinkingIndicator: View {
     @State private var phase = false
     var body: some View {
         HStack(spacing: 3) {
-            ForEach(0..<3) { i in
+            ForEach(0..<3) { dot in
                 Circle()
                     .fill(Q.Color.textTertiary)
                     .frame(width: 5, height: 5)
                     .opacity(phase ? 1 : 0.3)
-                    .animation(.easeInOut(duration: 0.6).repeatForever().delay(Double(i) * 0.2), value: phase)
+                    .animation(.easeInOut(duration: 0.6).repeatForever().delay(Double(dot) * 0.2), value: phase)
             }
         }
         .onAppear { phase = true }

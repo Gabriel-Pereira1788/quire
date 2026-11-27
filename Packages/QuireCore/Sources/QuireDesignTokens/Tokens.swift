@@ -1,3 +1,5 @@
+// swiftlint:disable identifier_name type_name
+// Why: t-shirt scale names (xs…xl) and the `Q` namespace are the design system's public vocabulary.
 import SwiftUI
 
 // MARK: - Quire design tokens
@@ -149,3 +151,5 @@ public enum Q {
         public static let proseHeadline = SwiftUI.Font.system(size: 17.5, design: .serif)
     }
 }
+
+// swiftlint:enable identifier_name type_name

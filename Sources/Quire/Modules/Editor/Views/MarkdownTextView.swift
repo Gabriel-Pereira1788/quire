@@ -21,8 +21,8 @@ final class QuireTextView: NSTextView {
     }
 
     @objc private func runAction(_ sender: NSMenuItem) {
-        guard let raw = sender.representedObject as? String, let a = SelectionAction(rawValue: raw) else { return }
-        onAction?(a)
+        guard let raw = sender.representedObject as? String, let action = SelectionAction(rawValue: raw) else { return }
+        onAction?(action)
     }
 
     /// Keep a comfortable measure: center a ≤660pt column in whatever width we get.

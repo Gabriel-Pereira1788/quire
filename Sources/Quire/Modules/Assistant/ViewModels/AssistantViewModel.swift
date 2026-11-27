@@ -45,7 +45,8 @@ final class AssistantViewModel: ObservableObject {
         case .onDevice:
             return "On-device (Apple Intelligence) isn’t available on this Mac. Turn it on in System Settings, or pick a different engine in Settings (⌘,)."
         case .automatic:
-            return "No OpenRouter key is set and on-device (Apple Intelligence) isn’t available on this Mac. Add a key or turn on Apple Intelligence in Settings (⌘,)."
+            return "No OpenRouter key is set and on-device (Apple Intelligence) isn’t available on this Mac. "
+                + "Add a key or turn on Apple Intelligence in Settings (⌘,)."
         }
     }
 
@@ -129,20 +130,20 @@ final class AssistantViewModel: ObservableObject {
                                         isDemo: self.provider.isDemo))
                 return
             }
-            let p = Proposal(id: UUID(), action: "improve", location: range.location, length: range.length,
+            let proposal = Proposal(id: UUID(), action: "improve", location: range.location, length: range.length,
                              original: passage, revised: rev.text, notes: rev.notes,
                              intentRaw: rev.intent == .reorders ? "reorders" : "improves",
                              status: .pending, isDemo: self.provider.isDemo)
             let summary = rev.notes.isEmpty ? "Here’s a suggested revision." : rev.notes.prefix(3).joined(separator: " ")
-            self.append(ChatMessage(id: UUID(), role: .assistant, text: summary, proposal: p, isDemo: self.provider.isDemo))
-            completion?(p)
+            self.append(ChatMessage(id: UUID(), role: .assistant, text: summary, proposal: proposal, isDemo: self.provider.isDemo))
+            completion?(proposal)
         }
     }
 
     func setStatus(_ status: Proposal.Status, for proposalID: UUID, revised: String? = nil) {
-        guard let i = messages.firstIndex(where: { $0.proposal?.id == proposalID }) else { return }
-        messages[i].proposal?.status = status
-        if let revised { messages[i].proposal?.revised = revised }
+        guard let index = messages.firstIndex(where: { $0.proposal?.id == proposalID }) else { return }
+        messages[index].proposal?.status = status
+        if let revised { messages[index].proposal?.revised = revised }
         persist()
     }
 
@@ -154,27 +155,28 @@ final class AssistantViewModel: ObservableObject {
         lastError = nil
         task = Task { @MainActor in
             defer { self.isWorking = false }
-            do { try await work() }
-            catch is CancellationError { }
-            catch { self.lastError = error.localizedDescription }
+            do { try await work() } catch is CancellationError { } catch { self.lastError = error.localizedDescription }
         }
     }
 
-    private func append(_ m: ChatMessage) {
-        messages.append(m)
+    private func append(_ message: ChatMessage) {
+        messages.append(message)
         persist()
     }
 
-    private func history(upToLast n: Int) -> [AIMessage] {
+    private func history(upToLast limit: Int) -> [AIMessage] {
         // Prior turns as plain text (document context is re-sent fresh with each question).
         // The API expects alternating roles starting with a user turn, so merge runs.
         var out: [AIMessage] = []
-        for m in messages.dropLast().suffix(n) {
-            let role: AIMessage.Role = m.role == .user ? .user : .assistant
-            let content = (m.quote.map { "> \($0)\n\n" } ?? "") + m.text
+        for message in messages.dropLast().suffix(limit) {
+            let role: AIMessage.Role = message.role == .user ? .user : .assistant
+            let content = (message.quote.map { "> \($0)\n\n" } ?? "") + message.text
             if out.isEmpty && role == .assistant { continue }
-            if let last = out.last, last.role == role { out[out.count - 1].content += "\n\n" + content }
-            else { out.append(AIMessage(role: role, content: content)) }
+            if let last = out.last, last.role == role {
+                out[out.count - 1].content += "\n\n" + content
+            } else {
+                out.append(AIMessage(role: role, content: content))
+            }
         }
         // The next message we send is a user turn, so history must end on an assistant turn.
         if out.last?.role == .user { out.removeLast() }

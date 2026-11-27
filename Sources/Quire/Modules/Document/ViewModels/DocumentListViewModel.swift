@@ -28,11 +28,11 @@ final class DocumentListViewModel: ObservableObject {
     var selected: DocumentMeta? { documents.first { $0.id == selectedID } }
 
     func filtered(by query: String) -> [DocumentMeta] {
-        let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return documents }
+        let needle = query.trimmingCharacters(in: .whitespaces)
+        guard !needle.isEmpty else { return documents }
         return documents.filter { meta in
-            meta.title.localizedCaseInsensitiveContains(q) ||
-            body(for: meta.id).localizedCaseInsensitiveContains(q)
+            meta.title.localizedCaseInsensitiveContains(needle) ||
+            body(for: meta.id).localizedCaseInsensitiveContains(needle)
         }
     }
 
@@ -59,9 +59,9 @@ final class DocumentListViewModel: ObservableObject {
 
     func rename(_ id: UUID, to newTitle: String) {
         let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let i = documents.firstIndex(where: { $0.id == id }) else { return }
-        documents[i].title = trimmed.isEmpty ? "Untitled" : trimmed
-        documents[i].modified = Date()
+        guard let index = documents.firstIndex(where: { $0.id == id }) else { return }
+        documents[index].title = trimmed.isEmpty ? "Untitled" : trimmed
+        documents[index].modified = Date()
         writeIndex()
     }
 
@@ -78,9 +78,9 @@ final class DocumentListViewModel: ObservableObject {
     func updateBody(_ id: UUID, _ text: String) {
         guard bodies[id] != text else { return }
         bodies[id] = text
-        if let i = documents.firstIndex(where: { $0.id == id }) {
-            documents[i].modified = Date()
-            documents[i].snippet = Self.snippet(from: text)
+        if let index = documents.firstIndex(where: { $0.id == id }) {
+            documents[index].modified = Date()
+            documents[index].snippet = Self.snippet(from: text)
             // Keep most-recently-edited first without jumping the list while typing in it.
         }
         saveState = .saving

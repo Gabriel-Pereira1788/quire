@@ -146,14 +146,14 @@ struct CompareSheet: View {
     }
 
     private var undoHint: AttributedString {
-        var s = AttributedString("Apply can be undone with ")
-        s.foregroundColor = Q.Color.textTertiary
-        s.font = Q.Font.caption
+        var hint = AttributedString("Apply can be undone with ")
+        hint.foregroundColor = Q.Color.textTertiary
+        hint.font = Q.Font.caption
         var cmd = AttributedString("⌘Z")
         cmd.foregroundColor = Q.Color.textSecondary
         cmd.font = Q.Font.mono
-        s += cmd
-        return s
+        hint += cmd
+        return hint
     }
 
     private var footer: some View {

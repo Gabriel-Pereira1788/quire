@@ -36,8 +36,7 @@ public struct OpenRouterProvider: AIProvider {
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let (data, response): (Data, URLResponse)
-        do { (data, response) = try await session.data(for: req) }
-        catch { throw AIError.transport(error.localizedDescription) }
+        do { (data, response) = try await session.data(for: req) } catch { throw AIError.transport(error.localizedDescription) }
 
         guard let http = response as? HTTPURLResponse else { throw AIError.badResponse }
         guard (200..<300).contains(http.statusCode) else {
