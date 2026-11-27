@@ -1,0 +1,88 @@
+import Foundation
+
+/// Prompt construction and response parsing. Kept separate from the
+/// adapters so the "help users think without thinking for them" rules
+/// live in one auditable place.
+enum Prompts {
+
+    static let system = """
+    You are the thinking companion inside Quire, a private writing app. The author's ideas and voice come first.
+
+    Rules:
+    - Help the author think better; never think for them. Prefer questions, observations and options over rewrites.
+    - Preserve the author's intent and voice. When you suggest wording, stay as close to their words as possible.
+    - Always distinguish improving an existing idea from introducing a new one. If you introduce a new idea, say so explicitly.
+    - Point out unclear arguments, missing connections, contradictions and unsupported leaps, concretely and briefly.
+    - Offer analogies, counterpoints and alternative perspectives when useful, labelled as such.
+    - Never claim to have changed the document. The author applies changes themselves.
+    - Be concise. Use short paragraphs; Markdown is fine.
+    """
+
+    static func documentContext(title: String, body: String, limit: Int = 24_000) -> String {
+        let trimmed = body.count > limit ? String(body.prefix(limit)) + "\n[…truncated]" : body
+        return "<document title=\"\(title)\">\n\(trimmed)\n</document>"
+    }
+
+    static func chat(question: String, quote: String?, title: String, body: String) -> String {
+        var s = documentContext(title: title, body: body)
+        if let quote { s += "\n<selected_passage>\n\(quote)\n</selected_passage>" }
+        s += "\n\n\(question)"
+        return s
+    }
+
+    static func improve(passage: String, title: String, body: String) -> String {
+        """
+        <task>improve</task>
+        \(documentContext(title: title, body: body))
+        <passage>\(passage)</passage>
+
+        Improve only the passage: fix grammar, improve clarity and flow, remove unnecessary repetition.
+        Do NOT change its meaning, add claims, or change the author's voice. Keep Markdown syntax intact.
+        Reply in exactly this format and nothing else:
+        <revision>the improved passage</revision>
+        <intent>improves | reorders</intent>
+        <notes>
+        - one short line per change, in plain language
+        </notes>
+        """
+    }
+
+    static func develop(passage: String, title: String, body: String) -> String {
+        """
+        <task>develop</task>
+        \(documentContext(title: title, body: body))
+        <passage>\(passage)</passage>
+
+        Help the author develop this idea. Do not rewrite the passage. Instead:
+        1. Name the implicit step or connection that would make the reasoning clearer.
+        2. Suggest one or two ways to expand or structure it (an example, a counterpoint, an analogy).
+        3. Ask one question that would help the author decide.
+        Label any suggestion that introduces a new idea with "New idea:".
+        """
+    }
+
+    // MARK: Parsing
+
+    static func extract(_ tag: String, from text: String) -> String? {
+        guard let open = text.range(of: "<\(tag)"),
+              let openEnd = text.range(of: ">", range: open.upperBound..<text.endIndex),
+              let close = text.range(of: "</\(tag)>", range: openEnd.upperBound..<text.endIndex) else { return nil }
+        return String(text[openEnd.upperBound..<close.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Whether a parsed revision improves the passage in place or reorders it.
+    /// Deliberately decoupled from `IntentKind` (Assistant module's presentation enum):
+    /// prompt parsing shouldn't depend on how a module chooses to display intent.
+    enum RevisionIntent { case improves, reorders }
+    struct Revision { var text: String; var intent: RevisionIntent; var notes: [String] }
+
+    static func parseRevision(_ response: String) -> Revision? {
+        guard let text = extract("revision", from: response), !text.isEmpty else { return nil }
+        let intentRaw = extract("intent", from: response)?.lowercased() ?? ""
+        let notes = (extract("notes", from: response) ?? "")
+            .split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "-• ").union(.whitespaces)) }
+            .filter { !$0.isEmpty }
+        return Revision(text: text, intent: intentRaw.contains("reorder") ? .reorders : .improves, notes: notes)
+    }
+}

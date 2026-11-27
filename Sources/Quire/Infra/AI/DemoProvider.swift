@@ -1,0 +1,56 @@
+import Foundation
+
+/// Offline fallback: no network, no model. Honest about it — performs only a
+/// mechanical, local cleanup for "Improve" and otherwise says plainly what it can't do.
+struct DemoProvider: AIProvider {
+    var isDemo: Bool { true }
+    var displayName: String { "Demo mode" }
+
+    func complete(system: String, messages: [AIMessage]) async throws -> String {
+        try await Task.sleep(for: .milliseconds(450))   // let the loading state be seen
+        let last = messages.last?.content ?? ""
+        if last.contains("<task>improve</task>"), let passage = Prompts.extract("passage", from: last) {
+            let cleaned = DemoProvider.mechanicalCleanup(passage)
+            return """
+            <revision>\(cleaned)</revision>
+            <intent>improves</intent>
+            <notes>
+            - Demo mode: local cleanup only (spacing, filler words, capitalization). No AI model was used.
+            </notes>
+            """
+        }
+        if last.contains("<task>develop</task>") {
+            return """
+            **Demo mode — no AI model is connected**, so I can’t analyse this passage yet.
+
+            When a provider is configured, *Develop idea* looks for the implicit step in your reasoning, suggests where an example or counterpoint would strengthen it, and labels anything that would be a new idea rather than yours.
+
+            Add an API key in **Settings (⌘,)** to enable it.
+            """
+        }
+        let words = TextMetrics.wordCount(Prompts.extract("document", from: last) ?? "")
+        return """
+        **Demo mode — no AI model is connected.** I received your message and the document context (\(words) words), but I can’t respond meaningfully without a provider.
+
+        Add an OpenRouter API key in **Settings (⌘,)** to start a real conversation.
+        """
+    }
+
+    static func mechanicalCleanup(_ s: String) -> String {
+        var t = s
+        for filler in ["actually ", "basically ", "really ", "just ", "very "] {
+            t = t.replacingOccurrences(of: "\\b\(filler)", with: "", options: [.regularExpression, .caseInsensitive])
+        }
+        t = t.replacingOccurrences(of: #"[ \t]{2,}"#, with: " ", options: .regularExpression)
+        t = t.replacingOccurrences(of: #"\s+([,.;:!?])"#, with: "$1", options: .regularExpression)
+        // Capitalize sentence starts.
+        var out = ""
+        var capNext = true
+        for ch in t {
+            if capNext, ch.isLetter { out.append(contentsOf: ch.uppercased()); capNext = false; continue }
+            out.append(ch)
+            if ".!?".contains(ch) { capNext = true } else if !ch.isWhitespace { capNext = false }
+        }
+        return out
+    }
+}

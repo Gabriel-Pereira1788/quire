@@ -1,0 +1,125 @@
+import SwiftUI
+import Combine
+
+/// Orchestrates the modules and the cross-module workflow:
+/// selection → AI action → proposal → review → apply (undoable).
+/// This is the only type allowed to know about more than one module —
+/// modules themselves never import each other's views or view models.
+@MainActor
+final class AppCoordinator: ObservableObject {
+    let store = DocumentListViewModel()
+    let assistant = AssistantViewModel()
+    let editor = EditorViewModel()
+
+    @Published var assistantVisible: Bool = UserDefaults.standard.object(forKey: "ui.assistantVisible") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(assistantVisible, forKey: "ui.assistantVisible") }
+    }
+    @Published var selection: EditorSelection = .none
+    @Published var reviewing: Proposal?
+    @Published var applyError: String?
+    @Published var renamingID: UUID?
+    @Published var pendingDeleteID: UUID?
+    @Published var searchFocusRequest = 0
+    @Published var composerFocusRequest = 0
+    @Published var titleFocusRequest = 0
+    /// Opens the review sheet as soon as the next improvement resolves ("Compare changes").
+    private var reviewOnResolve = false
+
+    private var bag = Set<AnyCancellable>()
+
+    init() {
+        // Forward nested module changes so views observing the coordinator refresh.
+        store.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
+        assistant.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
+        store.$selectedID
+            .removeDuplicates()
+            .sink { [weak self] id in
+                guard let self else { return }
+                self.selection = .none
+                self.assistant.bind(to: id, url: id.map { self.store.conversationURL($0) })
+            }
+            .store(in: &bag)
+    }
+
+    var current: DocumentMeta? { store.selected }
+
+    func bodyBinding(for id: UUID) -> Binding<String> {
+        Binding(get: { [unowned self] in self.store.body(for: id) },
+                set: { [unowned self] in self.store.updateBody(id, $0) })
+    }
+
+    // MARK: Documents
+
+    func newDocument() {
+        store.flush()
+        store.create()
+        titleFocusRequest += 1
+    }
+
+    func requestDelete(_ id: UUID?) { pendingDeleteID = id ?? store.selectedID }
+
+    func confirmDelete() {
+        guard let id = pendingDeleteID else { return }
+        store.delete(id)
+        pendingDeleteID = nil
+    }
+
+    // MARK: Assistant
+
+    func toggleAssistant() {
+        withAnimation(Q.Motion.panel) { assistantVisible.toggle() }
+    }
+
+    var canRunSelectionAction: Bool { current != nil && !selection.isEmpty && !assistant.isWorking }
+
+    func perform(_ action: SelectionAction) {
+        guard let doc = current, !selection.isEmpty else { return }
+        let body = store.body(for: doc.id)
+        let passage = selection.text
+        let range = selection.range
+        if !assistantVisible { withAnimation(Q.Motion.panel) { assistantVisible = true } }
+
+        switch action {
+        case .improve:
+            assistant.improve(passage: passage, range: range, title: doc.title, body: body)
+        case .compare:
+            reviewOnResolve = true
+            assistant.improve(passage: passage, range: range, title: doc.title, body: body) { [weak self] p in
+                guard let self, self.reviewOnResolve else { return }
+                self.reviewOnResolve = false
+                self.reviewing = p
+            }
+        case .develop:
+            assistant.develop(passage: passage, title: doc.title, body: body)
+        case .discuss:
+            assistant.discuss(passage: passage)
+            composerFocusRequest += 1
+        }
+    }
+
+    func sendDraft() {
+        guard let doc = current else { return }
+        assistant.send(title: doc.title, body: store.body(for: doc.id))
+    }
+
+    // MARK: Review & apply
+
+    func review(_ p: Proposal) { reviewing = p }
+
+    func apply(_ p: Proposal, revised: String) {
+        let ok = editor.replace(original: p.original, at: p.range, with: revised,
+                                actionName: "Apply Suggestion")
+        if ok {
+            assistant.setStatus(.applied, for: p.id, revised: revised)
+            reviewing = nil
+        } else {
+            applyError = "The original passage has changed since this suggestion was made, so it wasn’t applied. Your text is untouched."
+        }
+    }
+
+    func discard(_ p: Proposal) {
+        assistant.setStatus(.discarded, for: p.id)
+        reviewing = nil
+        editor.focus()
+    }
+}

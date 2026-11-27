@@ -1,0 +1,166 @@
+import Foundation
+
+/// Conversation state, one thread per document, persisted beside the document.
+@MainActor
+final class AssistantViewModel: ObservableObject {
+    @Published private(set) var messages: [ChatMessage] = []
+    @Published var draft = ""
+    @Published var pendingQuote: String?
+    @Published private(set) var isWorking = false
+    @Published var lastError: String?
+    @Published private(set) var provider: AIProvider = AIAdapterFactory.make()
+
+    private let repository = ConversationRepository()
+    private var documentID: UUID?
+    private var conversationURL: URL?
+    private var task: Task<Void, Never>?
+
+    var isDemo: Bool { provider.isDemo }
+
+    /// Why the active provider fell back to Demo — nil when a real provider is in use.
+    /// Drives the banner/tooltip in `AssistantPanel`, which must not blame OpenRouter
+    /// when the selected engine is On-device or Demo itself.
+    var demoReason: String? {
+        guard provider.isDemo else { return nil }
+        switch AISettings.engine {
+        case .demo:
+            return "Demo mode is selected in Settings (⌘,)."
+        case .online:
+            return "No OpenRouter API key is configured. Add one in Settings (⌘,)."
+        case .onDevice:
+            return "On-device (Apple Intelligence) isn’t available on this Mac. Turn it on in System Settings, or pick a different engine in Settings (⌘,)."
+        case .automatic:
+            return "No OpenRouter key is set and on-device (Apple Intelligence) isn’t available on this Mac. Add a key or turn on Apple Intelligence in Settings (⌘,)."
+        }
+    }
+
+    func reloadProvider() { provider = AIAdapterFactory.make() }
+
+    // MARK: Document binding
+
+    func bind(to id: UUID?, url: URL?) {
+        guard id != documentID else { return }
+        cancel()
+        documentID = id
+        conversationURL = url
+        draft = ""
+        pendingQuote = nil
+        lastError = nil
+        messages = url.map(repository.load(from:)) ?? []
+    }
+
+    func clear() {
+        cancel()
+        messages = []
+        persist()
+    }
+
+    func cancel() {
+        task?.cancel()
+        task = nil
+        isWorking = false
+    }
+
+    // MARK: Chat
+
+    func send(title: String, body: String) {
+        let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !question.isEmpty, !isWorking else { return }
+        let quote = pendingQuote
+        append(ChatMessage(id: UUID(), role: .user, text: question, quote: quote))
+        draft = ""
+        pendingQuote = nil
+        run {
+            let history = self.history(upToLast: 12)
+            let prompt = Prompts.chat(question: question, quote: quote, title: title, body: body)
+            let reply = try await self.provider.complete(system: Prompts.system, messages: history + [AIMessage(role: .user, content: prompt)])
+            self.append(ChatMessage(id: UUID(), role: .assistant, text: reply, isDemo: self.provider.isDemo))
+        }
+    }
+
+    func discuss(passage: String) {
+        pendingQuote = passage
+    }
+
+    func develop(passage: String, title: String, body: String) {
+        append(ChatMessage(id: UUID(), role: .user, text: "Help me develop this idea.", quote: passage))
+        run {
+            let reply = try await self.provider.complete(system: Prompts.system,
+                messages: [AIMessage(role: .user, content: Prompts.develop(passage: passage, title: title, body: body))])
+            self.append(ChatMessage(id: UUID(), role: .assistant, text: reply, isDemo: self.provider.isDemo))
+        }
+    }
+
+    /// Requests an improvement; resolves to a Proposal attached to an assistant message.
+    func improve(passage: String, range: NSRange, title: String, body: String, completion: ((Proposal) -> Void)? = nil) {
+        append(ChatMessage(id: UUID(), role: .user, text: "Improve the writing of this passage.", quote: passage))
+        run {
+            let raw = try await self.provider.complete(system: Prompts.system,
+                messages: [AIMessage(role: .user, content: Prompts.improve(passage: passage, title: title, body: body))])
+            guard let rev = Prompts.parseRevision(raw) else {
+                self.append(ChatMessage(id: UUID(), role: .assistant, text: raw, isDemo: self.provider.isDemo))
+                return
+            }
+            if rev.text == passage {
+                self.append(ChatMessage(id: UUID(), role: .assistant,
+                                        text: "This passage already reads clearly — I have no changes to suggest.",
+                                        isDemo: self.provider.isDemo))
+                return
+            }
+            let p = Proposal(id: UUID(), action: "improve", location: range.location, length: range.length,
+                             original: passage, revised: rev.text, notes: rev.notes,
+                             intentRaw: rev.intent == .reorders ? "reorders" : "improves",
+                             status: .pending, isDemo: self.provider.isDemo)
+            let summary = rev.notes.isEmpty ? "Here’s a suggested revision." : rev.notes.prefix(3).joined(separator: " ")
+            self.append(ChatMessage(id: UUID(), role: .assistant, text: summary, proposal: p, isDemo: self.provider.isDemo))
+            completion?(p)
+        }
+    }
+
+    func setStatus(_ status: Proposal.Status, for proposalID: UUID, revised: String? = nil) {
+        guard let i = messages.firstIndex(where: { $0.proposal?.id == proposalID }) else { return }
+        messages[i].proposal?.status = status
+        if let revised { messages[i].proposal?.revised = revised }
+        persist()
+    }
+
+    // MARK: Private
+
+    private func run(_ work: @escaping @MainActor () async throws -> Void) {
+        task?.cancel()
+        isWorking = true
+        lastError = nil
+        task = Task { @MainActor in
+            defer { self.isWorking = false }
+            do { try await work() }
+            catch is CancellationError { }
+            catch { self.lastError = error.localizedDescription }
+        }
+    }
+
+    private func append(_ m: ChatMessage) {
+        messages.append(m)
+        persist()
+    }
+
+    private func history(upToLast n: Int) -> [AIMessage] {
+        // Prior turns as plain text (document context is re-sent fresh with each question).
+        // The API expects alternating roles starting with a user turn, so merge runs.
+        var out: [AIMessage] = []
+        for m in messages.dropLast().suffix(n) {
+            let role: AIMessage.Role = m.role == .user ? .user : .assistant
+            let content = (m.quote.map { "> \($0)\n\n" } ?? "") + m.text
+            if out.isEmpty && role == .assistant { continue }
+            if let last = out.last, last.role == role { out[out.count - 1].content += "\n\n" + content }
+            else { out.append(AIMessage(role: role, content: content)) }
+        }
+        // The next message we send is a user turn, so history must end on an assistant turn.
+        if out.last?.role == .user { out.removeLast() }
+        return out
+    }
+
+    private func persist() {
+        guard let url = conversationURL else { return }
+        repository.save(messages, to: url)
+    }
+}
