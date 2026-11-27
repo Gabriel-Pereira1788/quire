@@ -5,11 +5,14 @@ let package = Package(
     name: "QuireCore",
     platforms: [.macOS("26.0"), .iOS("26.0")],
     products: [
+        .library(name: "QuireAI", targets: ["QuireAI"]),
         .library(name: "QuireDomain", targets: ["QuireDomain"]),
         .library(name: "QuireDesignTokens", targets: ["QuireDesignTokens"]),
         .library(name: "QuireReview", targets: ["QuireReview"])
     ],
     targets: [
+        .target(name: "QuireAI", dependencies: ["QuireDomain"]),
+        .testTarget(name: "QuireAITests", dependencies: ["QuireAI"]),
         .target(name: "QuireDomain"),
         .testTarget(name: "QuireDomainTests", dependencies: ["QuireDomain"]),
         .target(name: "QuireDesignTokens"),

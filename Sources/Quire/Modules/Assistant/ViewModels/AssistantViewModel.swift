@@ -1,4 +1,5 @@
 import Foundation
+import QuireAI
 import QuireDomain
 
 /// Conversation state, one thread per document, persisted beside the document.
@@ -9,12 +10,22 @@ final class AssistantViewModel: ObservableObject {
     @Published var pendingQuote: String?
     @Published private(set) var isWorking = false
     @Published var lastError: String?
-    @Published private(set) var provider: AIProvider = AIAdapterFactory.make()
+    @Published private(set) var provider: AIProvider
 
     private let repository = ConversationRepository()
+    private let configuration: any AIConfiguration
+    private let makeProvider: () -> AIProvider
     private var documentID: UUID?
     private var conversationURL: URL?
     private var task: Task<Void, Never>?
+
+    init(configuration: any AIConfiguration = SystemAISettings(), makeProvider: (() -> AIProvider)? = nil) {
+        let factory = AIAdapterFactory(configuration: configuration)
+        let make = makeProvider ?? { factory.make() }
+        self.configuration = configuration
+        self.makeProvider = make
+        self.provider = make()
+    }
 
     var isDemo: Bool { provider.isDemo }
 
@@ -23,7 +34,7 @@ final class AssistantViewModel: ObservableObject {
     /// when the selected engine is On-device or Demo itself.
     var demoReason: String? {
         guard provider.isDemo else { return nil }
-        switch AISettings.engine {
+        switch configuration.engine {
         case .demo:
             return "Demo mode is selected in Settings (⌘,)."
         case .online:
@@ -35,7 +46,7 @@ final class AssistantViewModel: ObservableObject {
         }
     }
 
-    func reloadProvider() { provider = AIAdapterFactory.make() }
+    func reloadProvider() { provider = makeProvider() }
 
     // MARK: Document binding
 

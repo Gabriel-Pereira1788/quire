@@ -1,38 +1,46 @@
 import Foundation
+import QuireAI
 
-/// Draft state for the Settings window, backed by `AISettings`/`AIAdapterFactory`.
-/// The view stays thin: it reads/writes through this view model instead of the
-/// Infra/AI statics directly.
+/// Draft state for the Settings window. The view stays thin: it reads and writes
+/// through this view model instead of touching persistence directly.
 @MainActor
 final class SettingsViewModel: ObservableObject {
     @Published var apiKeyDraft = ""
-    @Published var modelName = AISettings.model
-    @Published var engine = AISettings.engine
+    @Published var modelName: String
+    @Published var engine: AIEngine
     @Published var saved = false
 
-    var envKeyPresent: Bool {
-        !(ProcessInfo.processInfo.environment["OPENROUTER_API_KEY"] ?? "").isEmpty
+    private let settings: any AISettingsStoring
+    private let isOnDeviceAvailable: () -> Bool
+
+    init(settings: any AISettingsStoring = SystemAISettings(),
+         isOnDeviceAvailable: @escaping () -> Bool = { AIAdapterFactory.isOnDeviceAvailable }) {
+        self.settings = settings
+        self.isOnDeviceAvailable = isOnDeviceAvailable
+        self.modelName = settings.model
+        self.engine = settings.engine
     }
 
-    var hasStoredKey: Bool { AISettings.apiKey != nil }
-    var onDeviceAvailable: Bool { AIAdapterFactory.isOnDeviceAvailable }
+    var envKeyPresent: Bool { settings.isKeyFromEnvironment }
+    var hasStoredKey: Bool { settings.apiKey != nil }
+    var onDeviceAvailable: Bool { isOnDeviceAvailable() }
 
     /// Applies and persists the engine choice immediately — this is a selector, not a
     /// draft field like the API key, so it shouldn't wait on the shared "Save" button.
     func applyEngine(_ newEngine: AIEngine) {
         engine = newEngine
-        AISettings.engine = newEngine
+        settings.engine = newEngine
     }
 
     func removeKey() {
-        AISettings.setAPIKey(nil)
+        settings.setAPIKey(nil)
         apiKeyDraft = ""
     }
 
     func save() {
-        if !apiKeyDraft.isEmpty { AISettings.setAPIKey(apiKeyDraft) }
-        AISettings.model = modelName.isEmpty ? AISettings.defaultModel : modelName
-        AISettings.engine = engine
+        if !apiKeyDraft.isEmpty { settings.setAPIKey(apiKeyDraft) }
+        settings.model = modelName.isEmpty ? AIDefaults.model : modelName
+        settings.engine = engine
         apiKeyDraft = ""
         saved = true
     }

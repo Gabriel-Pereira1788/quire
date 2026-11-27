@@ -4,9 +4,9 @@ import QuireDomain
 /// Prompt construction and response parsing. Kept separate from the
 /// adapters so the "help users think without thinking for them" rules
 /// live in one auditable place.
-enum Prompts {
+public enum Prompts {
 
-    static let system = """
+    public static let system = """
     You are the thinking companion inside Quire, a private writing app. The author's ideas and voice come first.
 
     Rules:
@@ -19,19 +19,19 @@ enum Prompts {
     - Be concise. Use short paragraphs; Markdown is fine.
     """
 
-    static func documentContext(title: String, body: String, limit: Int = 24_000) -> String {
+    public static func documentContext(title: String, body: String, limit: Int = 24_000) -> String {
         let trimmed = body.count > limit ? String(body.prefix(limit)) + "\n[…truncated]" : body
         return "<document title=\"\(title)\">\n\(trimmed)\n</document>"
     }
 
-    static func chat(question: String, quote: String?, title: String, body: String) -> String {
+    public static func chat(question: String, quote: String?, title: String, body: String) -> String {
         var s = documentContext(title: title, body: body)
         if let quote { s += "\n<selected_passage>\n\(quote)\n</selected_passage>" }
         s += "\n\n\(question)"
         return s
     }
 
-    static func improve(passage: String, title: String, body: String) -> String {
+    public static func improve(passage: String, title: String, body: String) -> String {
         """
         <task>improve</task>
         \(documentContext(title: title, body: body))
@@ -48,7 +48,7 @@ enum Prompts {
         """
     }
 
-    static func develop(passage: String, title: String, body: String) -> String {
+    public static func develop(passage: String, title: String, body: String) -> String {
         """
         <task>develop</task>
         \(documentContext(title: title, body: body))
@@ -64,7 +64,7 @@ enum Prompts {
 
     // MARK: Parsing
 
-    static func extract(_ tag: String, from text: String) -> String? {
+    public static func extract(_ tag: String, from text: String) -> String? {
         guard let open = text.range(of: "<\(tag)"),
               let openEnd = text.range(of: ">", range: open.upperBound..<text.endIndex),
               let close = text.range(of: "</\(tag)>", range: openEnd.upperBound..<text.endIndex) else { return nil }
@@ -74,10 +74,14 @@ enum Prompts {
     /// Whether a parsed revision improves the passage in place or reorders it.
     /// Deliberately decoupled from `IntentKind` (Assistant module's presentation enum):
     /// prompt parsing shouldn't depend on how a module chooses to display intent.
-    enum RevisionIntent { case improves, reorders }
-    struct Revision { var text: String; var intent: RevisionIntent; var notes: [String] }
+    public enum RevisionIntent: Sendable { case improves, reorders }
+    public struct Revision: Sendable {
+        public var text: String
+        public var intent: RevisionIntent
+        public var notes: [String]
+    }
 
-    static func parseRevision(_ response: String) -> Revision? {
+    public static func parseRevision(_ response: String) -> Revision? {
         guard let text = extract("revision", from: response), !text.isEmpty else { return nil }
         let intentRaw = extract("intent", from: response)?.lowercased() ?? ""
         let notes = (extract("notes", from: response) ?? "")

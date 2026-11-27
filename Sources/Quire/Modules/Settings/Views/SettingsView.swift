@@ -1,4 +1,5 @@
 import QuireDesignTokens
+import QuireAI
 import SwiftUI
 
 struct SettingsView: View {

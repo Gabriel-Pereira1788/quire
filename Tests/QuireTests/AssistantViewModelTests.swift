@@ -1,35 +1,45 @@
 import Combine
+import QuireAI
 import QuireDomain
 import XCTest
 @testable import Quire
 
-/// Characterization tests. The view model builds its provider from global settings today,
-/// so these force `.demo` (deterministic, offline) and restore the stored engine afterwards.
+/// Characterization tests. Configuration and provider are injected, so nothing here
+/// touches `UserDefaults`, the Keychain or the network.
 @MainActor
 final class AssistantViewModelTests: XCTestCase {
-    private var savedEngine: String?
-    private let engineKey = "ai.engine"
-
-    override func setUp() async throws {
-        try await super.setUp()
-        savedEngine = UserDefaults.standard.string(forKey: engineKey)
-        AISettings.engine = .demo
+    private struct Configuration: AIConfiguration {
+        var engine: AIEngine = .demo
+        var model = "test/model"
+        var apiKey: String?
     }
 
-    override func tearDown() async throws {
-        if let savedEngine {
-            UserDefaults.standard.set(savedEngine, forKey: engineKey)
-        } else {
-            UserDefaults.standard.removeObject(forKey: engineKey)
+    /// Records what it was asked and answers with a fixed reply.
+    private final class ProviderSpy: AIProvider, @unchecked Sendable {
+        // Safe: every access to `requests` goes through `lock`.
+        private let lock = NSLock()
+        private var recorded: [[AIMessage]] = []
+        let isDemo = false
+        let displayName = "spy"
+
+        var requests: [[AIMessage]] { lock.withLock { recorded } }
+
+        func complete(system: String, messages: [AIMessage]) async throws -> String {
+            lock.withLock { recorded.append(messages) }
+            return "reply"
         }
-        try await super.tearDown()
     }
 
-    private func makeSUT() -> (sut: AssistantViewModel, url: URL) {
+    private func makeProviderSUT(configuration: Configuration = Configuration()) -> AssistantViewModel {
+        AssistantViewModel(configuration: configuration,
+                           makeProvider: { AIAdapterFactory(configuration: configuration).make() })
+    }
+
+    private func makeSUT(provider: AIProvider? = nil) -> (sut: AssistantViewModel, url: URL) {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent("doc.chat.json")
-        let sut = AssistantViewModel()
+        let sut = provider.map { spy in AssistantViewModel(makeProvider: { spy }) } ?? makeDemoViewModel()
         sut.bind(to: UUID(), url: url)
         return (sut, url)
     }
@@ -43,21 +53,43 @@ final class AssistantViewModelTests: XCTestCase {
         cancellable?.cancel()
     }
 
+    private func makeDemoViewModel() -> AssistantViewModel {
+        let configuration = Configuration()
+        return AssistantViewModel(configuration: configuration,
+                                  makeProvider: { DemoProvider(latency: .zero) })
+    }
+
     // MARK: Provider
 
     func test_isDemo_whenEngineIsDemo_isTrueWithReason() {
-        let sut = AssistantViewModel()
+        let sut = makeProviderSUT()
 
         XCTAssertTrue(sut.isDemo)
         XCTAssertEqual(sut.demoReason, "Demo mode is selected in Settings (⌘,).")
     }
 
-    func test_demoReason_whenOnlineWithoutKey_blamesMissingKey() throws {
-        try XCTSkipIf(AISettings.apiKey != nil, "A real OpenRouter key is configured on this machine")
-        AISettings.engine = .online
-        let sut = AssistantViewModel()
+    func test_demoReason_whenOnlineWithoutKey_blamesMissingKey() {
+        let sut = makeProviderSUT(configuration: Configuration(engine: .online))
 
         XCTAssertEqual(sut.demoReason, "No OpenRouter API key is configured. Add one in Settings (⌘,).")
+    }
+
+    func test_demoReason_whenUsingRealProvider_isNil() {
+        let sut = AssistantViewModel(makeProvider: { ProviderSpy() })
+
+        XCTAssertNil(sut.demoReason)
+    }
+
+    func test_reloadProvider_whenFactoryChanges_swapsProvider() {
+        var useSpy = false
+        let spy = ProviderSpy()
+        let sut = AssistantViewModel(makeProvider: { useSpy ? (spy as AIProvider) : DemoProvider(latency: .zero) })
+        XCTAssertTrue(sut.isDemo)
+
+        useSpy = true
+        sut.reloadProvider()
+
+        XCTAssertFalse(sut.isDemo)
     }
 
     // MARK: Binding and persistence
@@ -91,7 +123,7 @@ final class AssistantViewModelTests: XCTestCase {
 
     func test_bind_whenSameDocument_keepsState() {
         let id = UUID()
-        let sut = AssistantViewModel()
+        let sut = makeDemoViewModel()
         sut.bind(to: id, url: nil)
         sut.draft = "typing"
 
@@ -234,10 +266,56 @@ final class AssistantViewModelTests: XCTestCase {
         XCTAssertEqual(sut.messages, before)
     }
 
+    // MARK: History sent to the provider
+
+    func test_send_whenSecondQuestion_sendsPriorTurnsThenNewPrompt() async {
+        let spy = ProviderSpy()
+        let (sut, _) = makeSUT(provider: spy)
+        sut.draft = "one"
+        sut.send(title: "T", body: "B")
+        await waitUntilIdle(sut)
+        sut.draft = "two"
+
+        sut.send(title: "T", body: "B")
+        await waitUntilIdle(sut)
+
+        let second = spy.requests[1]
+        XCTAssertEqual(second.map(\.role), [.user, .assistant, .user])
+        XCTAssertEqual(second[0].content, "one")
+        XCTAssertEqual(second[1].content, "reply")
+        XCTAssertTrue(second[2].content.hasSuffix("\n\ntwo"))
+    }
+
+    func test_send_whenFirstQuestion_sendsOnlyThePrompt() async {
+        let spy = ProviderSpy()
+        let (sut, _) = makeSUT(provider: spy)
+        sut.draft = "one"
+
+        sut.send(title: "T", body: "B")
+        await waitUntilIdle(sut)
+
+        XCTAssertEqual(spy.requests.first?.map(\.role), [.user])
+    }
+
+    func test_send_whenPriorTurnHasQuote_prefixesQuoteInHistory() async {
+        let spy = ProviderSpy()
+        let (sut, _) = makeSUT(provider: spy)
+        sut.pendingQuote = "a passage"
+        sut.draft = "one"
+        sut.send(title: "T", body: "B")
+        await waitUntilIdle(sut)
+        sut.draft = "two"
+
+        sut.send(title: "T", body: "B")
+        await waitUntilIdle(sut)
+
+        XCTAssertEqual(spy.requests[1][0].content, "> a passage\n\none")
+    }
+
     // MARK: Develop and quote
 
     func test_discuss_setsPendingQuote() {
-        let sut = AssistantViewModel()
+        let sut = makeDemoViewModel()
 
         sut.discuss(passage: "a passage")
 

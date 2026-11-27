@@ -4,13 +4,21 @@ import QuireDomain
 /// Online adapter: OpenRouter's chat completions API (OpenAI-compatible request/response
 /// shape, routes to whichever underlying model you configure — including its own
 /// `openrouter/auto` router). https://openrouter.ai/docs/api_reference/overview
-struct OpenRouterProvider: AIProvider {
-    let apiKey: String
-    let model: String
-    var isDemo: Bool { false }
-    var displayName: String { model }
+public struct OpenRouterProvider: AIProvider {
+    private let apiKey: String
+    private let model: String
+    private let session: URLSession
 
-    func complete(system: String, messages: [AIMessage]) async throws -> String {
+    public init(apiKey: String, model: String, session: URLSession = .shared) {
+        self.apiKey = apiKey
+        self.model = model
+        self.session = session
+    }
+
+    public var isDemo: Bool { false }
+    public var displayName: String { model }
+
+    public func complete(system: String, messages: [AIMessage]) async throws -> String {
         var req = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/chat/completions")!)
         req.httpMethod = "POST"
         req.timeoutInterval = 90
@@ -28,7 +36,7 @@ struct OpenRouterProvider: AIProvider {
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let (data, response): (Data, URLResponse)
-        do { (data, response) = try await URLSession.shared.data(for: req) }
+        do { (data, response) = try await session.data(for: req) }
         catch { throw AIError.transport(error.localizedDescription) }
 
         guard let http = response as? HTTPURLResponse else { throw AIError.badResponse }

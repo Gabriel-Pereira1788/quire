@@ -1,23 +1,6 @@
 import XCTest
 @testable import Quire
 
-final class PromptParsingTests: XCTestCase {
-    func testParsesRevision() {
-        let r = Prompts.parseRevision("<revision>New text.</revision>\n<intent>reorders</intent>\n<notes>\n- Moved evidence first\n- Cut filler\n</notes>")
-        XCTAssertEqual(r?.text, "New text.")
-        XCTAssertEqual(r?.intent, .reorders)
-        XCTAssertEqual(r?.notes, ["Moved evidence first", "Cut filler"])
-    }
-
-    func testMissingRevisionIsNil() {
-        XCTAssertNil(Prompts.parseRevision("Sorry, I can't."))
-    }
-
-    func testDemoCleanupIsMechanical() {
-        XCTAssertEqual(DemoProvider.mechanicalCleanup("it  actually works . really"), "It works. Really")
-    }
-}
-
 @MainActor
 final class DocumentListViewModelTests: XCTestCase {
     func testCreateEditPersistReload() throws {

@@ -3,12 +3,19 @@ import QuireDomain
 
 /// Offline fallback: no network, no model. Honest about it — performs only a
 /// mechanical, local cleanup for "Improve" and otherwise says plainly what it can't do.
-struct DemoProvider: AIProvider {
-    var isDemo: Bool { true }
-    var displayName: String { "Demo mode" }
+public struct DemoProvider: AIProvider {
+    private let latency: Duration
 
-    func complete(system: String, messages: [AIMessage]) async throws -> String {
-        try await Task.sleep(for: .milliseconds(450))   // let the loading state be seen
+    /// `latency` lets the loading state be seen in the app; tests pass `.zero`.
+    public init(latency: Duration = .milliseconds(450)) {
+        self.latency = latency
+    }
+
+    public var isDemo: Bool { true }
+    public var displayName: String { "Demo mode" }
+
+    public func complete(system: String, messages: [AIMessage]) async throws -> String {
+        try await Task.sleep(for: latency)
         let last = messages.last?.content ?? ""
         if last.contains("<task>improve</task>"), let passage = Prompts.extract("passage", from: last) {
             let cleaned = DemoProvider.mechanicalCleanup(passage)
@@ -37,7 +44,7 @@ struct DemoProvider: AIProvider {
         """
     }
 
-    static func mechanicalCleanup(_ s: String) -> String {
+    public static func mechanicalCleanup(_ s: String) -> String {
         var t = s
         for filler in ["actually ", "basically ", "really ", "just ", "very "] {
             t = t.replacingOccurrences(of: "\\b\(filler)", with: "", options: [.regularExpression, .caseInsensitive])
