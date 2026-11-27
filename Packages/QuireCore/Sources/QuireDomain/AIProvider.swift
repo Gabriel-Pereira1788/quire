@@ -1,18 +1,23 @@
 import Foundation
 
-struct AIMessage: Codable, Equatable {
-    enum Role: String, Codable { case user, assistant }
-    var role: Role
-    var content: String
+public struct AIMessage: Codable, Equatable, Sendable {
+    public enum Role: String, Codable, Sendable { case user, assistant }
+    public var role: Role
+    public var content: String
+
+    public init(role: Role, content: String) {
+        self.role = role
+        self.content = content
+    }
 }
 
-enum AIError: LocalizedError {
+public enum AIError: LocalizedError {
     case notConfigured
     case http(Int, String)
     case badResponse
     case transport(String)
 
-    var errorDescription: String? {
+    public var errorDescription: String? {
         switch self {
         case .notConfigured: return "No AI provider is configured."
         case .http(let code, let body): return "The provider returned \(code). \(body.prefix(160))"
@@ -25,7 +30,7 @@ enum AIError: LocalizedError {
 /// The single integration boundary for AI. Everything above this
 /// (prompts, conversation state, UI) is adapter-agnostic — swap the
 /// implementation (online, on-device, demo) without touching a module.
-protocol AIProvider: Sendable {
+public protocol AIProvider: Sendable {
     var isDemo: Bool { get }
     var displayName: String { get }
     func complete(system: String, messages: [AIMessage]) async throws -> String

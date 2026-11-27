@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import QuireDomain
 
 /// Orchestrates the modules and the cross-module workflow:
 /// selection → AI action → proposal → review → apply (undoable).

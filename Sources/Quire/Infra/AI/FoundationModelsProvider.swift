@@ -1,5 +1,6 @@
 import Foundation
 import FoundationModels
+import QuireDomain
 
 /// On-device adapter: Apple Intelligence's Foundation Models framework.
 ///

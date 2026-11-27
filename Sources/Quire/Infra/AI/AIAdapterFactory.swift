@@ -1,4 +1,5 @@
 import Foundation
+import QuireDomain
 
 /// Which engine answers AI requests. `automatic` prefers a configured online
 /// provider, falls back to an available on-device model, then demo mode.

@@ -1,4 +1,5 @@
 import Foundation
+import QuireDomain
 
 /// Local, file-based persistence for documents and their conversations:
 ///   ~/Library/Application Support/Quire/Documents/index.json

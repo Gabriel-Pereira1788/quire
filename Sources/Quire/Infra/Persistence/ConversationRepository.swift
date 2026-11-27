@@ -1,4 +1,5 @@
 import Foundation
+import QuireDomain
 
 /// Reads and writes a document's assistant conversation (`<uuid>.chat.json`).
 /// Pure I/O — `AssistantViewModel` owns the in-memory state.

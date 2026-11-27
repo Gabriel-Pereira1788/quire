@@ -23,6 +23,8 @@ targets:
       - path: Sources/Quire
     dependencies:
       - package: QuireCore
+        product: QuireDomain
+      - package: QuireCore
         product: QuireReview
     settings:
       base:

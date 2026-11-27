@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import QuireDomain
 
 struct AssistantPanel: View {
     @EnvironmentObject private var model: AppCoordinator

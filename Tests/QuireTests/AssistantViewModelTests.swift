@@ -1,4 +1,5 @@
 import Combine
+import QuireDomain
 import XCTest
 @testable import Quire
 

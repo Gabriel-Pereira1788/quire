@@ -1,4 +1,5 @@
 import Foundation
+import QuireDomain
 
 /// Offline fallback: no network, no model. Honest about it — performs only a
 /// mechanical, local cleanup for "Improve" and otherwise says plainly what it can't do.

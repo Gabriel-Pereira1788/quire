@@ -1,4 +1,5 @@
 import Foundation
+import QuireDomain
 
 /// Online adapter: OpenRouter's chat completions API (OpenAI-compatible request/response
 /// shape, routes to whichever underlying model you configure — including its own

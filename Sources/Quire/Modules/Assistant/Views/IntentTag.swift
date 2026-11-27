@@ -1,3 +1,4 @@
+import QuireDomain
 import SwiftUI
 
 struct IntentTag: View {

@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import QuireDomain
 
 /// Presentation state for the document library: selection, save status, search,
 /// debounced autosave. All file I/O is delegated to `DocumentRepository`.

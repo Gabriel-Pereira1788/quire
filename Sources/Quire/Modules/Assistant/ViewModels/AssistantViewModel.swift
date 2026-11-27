@@ -1,4 +1,5 @@
 import Foundation
+import QuireDomain
 
 /// Conversation state, one thread per document, persisted beside the document.
 @MainActor

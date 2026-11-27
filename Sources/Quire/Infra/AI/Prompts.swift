@@ -1,4 +1,5 @@
 import Foundation
+import QuireDomain
 
 /// Prompt construction and response parsing. Kept separate from the
 /// adapters so the "help users think without thinking for them" rules

@@ -1,3 +1,4 @@
+import QuireDomain
 import XCTest
 @testable import Quire
 
