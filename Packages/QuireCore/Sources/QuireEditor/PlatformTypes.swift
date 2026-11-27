@@ -6,14 +6,22 @@ import SwiftUI
 import UIKit
 public typealias PlatformFont = UIFont
 public typealias PlatformColor = UIColor
+public typealias PlatformTraits = UITraitCollection
 #else
 import AppKit
 public typealias PlatformFont = NSFont
 public typealias PlatformColor = NSColor
+public typealias PlatformTraits = NSAppearance
 #endif
 
 extension PlatformFont {
     static func serif(_ size: CGFloat, weight: PlatformFont.Weight = .regular, italic: Bool = false) -> PlatformFont {
+        let axis = NewsreaderFont.axisValue(forWeight: weight.rawValue)
+        if let font = NewsreaderFont.make(size: size, weight: axis, isItalic: italic) { return font as PlatformFont }
+        return systemSerif(size, weight: weight, italic: italic)
+    }
+
+    private static func systemSerif(_ size: CGFloat, weight: PlatformFont.Weight, italic: Bool) -> PlatformFont {
         let base = PlatformFont.systemFont(ofSize: size, weight: weight)
         var descriptor = base.fontDescriptor
         if let serif = descriptor.withDesign(.serif) { descriptor = serif }

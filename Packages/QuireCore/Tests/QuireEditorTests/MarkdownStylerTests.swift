@@ -85,3 +85,30 @@ final class MarkdownStylerTests: XCTestCase {
         XCTAssertEqual(color(storage, at: 0), EditorTheme.Colors.prose)
     }
 }
+
+@MainActor
+final class EditorFontTests: XCTestCase {
+    func test_serif_usesTheEmbeddedNewsreader() {
+        let family = EditorTheme.Fonts.body.familyName ?? ""
+
+        XCTAssertTrue(family.contains("Newsreader"), family)
+    }
+
+    func test_serif_italicVariantIsActuallyItalic() {
+        XCTAssertTrue(PlatformFont.serif(20, italic: true).isItalic)
+    }
+
+    func test_serif_heavierWeightsLookHeavier() {
+        let regular = PlatformFont.serif(24, weight: .regular)
+        let semibold = PlatformFont.serif(24, weight: .semibold)
+
+        XCTAssertNotEqual(regular.fontName, semibold.fontName)
+    }
+
+    func test_axisValue_mapsPlatformWeightsOntoTheFontAxis() {
+        XCTAssertEqual(NewsreaderFont.axisValue(forWeight: PlatformFont.Weight.regular.rawValue), 400)
+        XCTAssertEqual(NewsreaderFont.axisValue(forWeight: PlatformFont.Weight.medium.rawValue), 500)
+        XCTAssertEqual(NewsreaderFont.axisValue(forWeight: PlatformFont.Weight.semibold.rawValue), 600)
+        XCTAssertEqual(NewsreaderFont.axisValue(forWeight: PlatformFont.Weight.bold.rawValue), 700)
+    }
+}

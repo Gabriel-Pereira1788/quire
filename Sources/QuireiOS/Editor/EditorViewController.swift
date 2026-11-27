@@ -43,6 +43,9 @@ final class EditorViewController: UIViewController {
         textView.text = library.body(for: documentID)
         textView.style()
         refreshStatus()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: EditorViewController, _) in
+            controller.textView.style()
+        }
         library.$documents.combineLatest(library.$saveState)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.refreshChrome() }

@@ -1,6 +1,7 @@
 // Maps the shared design tokens to UIKit: dynamic light/dark colors and Dynamic Type fonts.
 
 import QuireDesignTokens
+import QuireEditor
 import UIKit
 
 @MainActor
@@ -30,7 +31,7 @@ enum Theme {
         static let insertedFill = UIColor(Palette.insertedFill)
     }
 
-    enum Font {
+    @MainActor enum Font {
         static let largeTitle = scaled(32, weight: .semibold, style: .largeTitle)
         static let title = scaled(17, weight: .semibold, style: .headline)
         static let body = scaled(16, style: .body)
@@ -50,9 +51,7 @@ enum Theme {
         }
 
         private static func serif(_ size: CGFloat, weight: UIFont.Weight, style: UIFont.TextStyle) -> UIFont {
-            let base = UIFont.systemFont(ofSize: size, weight: weight)
-            let descriptor = base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor
-            return UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont(descriptor: descriptor, size: size))
+            UIFontMetrics(forTextStyle: style).scaledFont(for: EditorTheme.Fonts.serif(size, weight: weight))
         }
     }
 

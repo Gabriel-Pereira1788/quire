@@ -22,7 +22,7 @@ let package = Package(
         .testTarget(name: "QuireAssistantTests", dependencies: ["QuireAssistant"]),
         .target(name: "QuireDocuments", dependencies: ["QuireDomain"]),
         .testTarget(name: "QuireDocumentsTests", dependencies: ["QuireDocuments"]),
-        .target(name: "QuireEditor", dependencies: ["QuireDesignTokens"]),
+        .target(name: "QuireEditor", dependencies: ["QuireDesignTokens"], resources: [.copy("Fonts")]),
         .testTarget(name: "QuireEditorTests", dependencies: ["QuireEditor"]),
         .target(name: "QuireSettings", dependencies: ["QuireAI", "QuirePersistence"]),
         .testTarget(name: "QuireSettingsTests", dependencies: ["QuireSettings"]),

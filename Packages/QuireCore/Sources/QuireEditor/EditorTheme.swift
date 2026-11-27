@@ -21,15 +21,24 @@ public enum EditorTheme {
     }
 
     @MainActor public enum Fonts {
-        public static let proseSize: CGFloat = sizes.body
         public static let lineHeightMultiple: CGFloat = 1.4
 
-        public static let body = PlatformFont.serif(sizes.body)
-        public static let h1 = PlatformFont.serif(sizes.h1, weight: .medium)
-        public static let h2 = PlatformFont.serif(sizes.h2, weight: .semibold)
-        public static let h3 = PlatformFont.serif(sizes.body, weight: .semibold)
-        public static let syntax = PlatformFont.mono(sizes.body - 5)
-        public static let code = PlatformFont.mono(sizes.body - 4)
+        public static var proseSize: CGFloat { sizes.body }
+        public static var body: PlatformFont { PlatformFont.serif(sizes.body) }
+        public static var h1: PlatformFont { PlatformFont.serif(sizes.h1, weight: .medium) }
+        public static var h2: PlatformFont { PlatformFont.serif(sizes.h2, weight: .semibold) }
+        public static var h3: PlatformFont { PlatformFont.serif(sizes.body, weight: .semibold) }
+        public static var syntax: PlatformFont { PlatformFont.mono(sizes.body - 5) }
+        public static var code: PlatformFont { PlatformFont.mono(sizes.body - 4) }
+
+        /// A design size scaled by the user's text-size setting (macOS has none, so it returns the size).
+        public static func scaledSize(_ size: CGFloat, traits: PlatformTraits? = nil) -> CGFloat {
+            #if canImport(UIKit)
+            UIFontMetrics(forTextStyle: .body).scaledValue(for: size, compatibleWith: traits)
+            #else
+            size
+            #endif
+        }
 
         public static func serif(
             _ size: CGFloat, weight: PlatformFont.Weight = .regular, italic: Bool = false
@@ -45,10 +54,14 @@ public enum EditorTheme {
             let h2: CGFloat
         }
 
+        private static func scaled(_ sizes: Sizes) -> Sizes {
+            Sizes(body: scaledSize(sizes.body), h1: scaledSize(sizes.h1), h2: scaledSize(sizes.h2))
+        }
+
         private static var sizes: Sizes {
             #if canImport(UIKit)
-            if UIDevice.current.userInterfaceIdiom == .pad { return Sizes(body: 21, h1: 34, h2: 24) }
-            return Sizes(body: 19, h1: 30, h2: 23)
+            if UIDevice.current.userInterfaceIdiom == .pad { return scaled(Sizes(body: 21, h1: 34, h2: 24)) }
+            return scaled(Sizes(body: 19, h1: 30, h2: 23))
             #else
             return Sizes(body: 20, h1: 34, h2: 24)
             #endif

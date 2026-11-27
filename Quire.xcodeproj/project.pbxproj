@@ -17,6 +17,7 @@
 		29BB6D912C45E0D678A7E725 /* AssistantStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE278704E8B8677C0144210 /* AssistantStatusView.swift */; };
 		2DED19EA420EB4135CDD0DD3 /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E651DE51D8D39132D5C3583B /* SettingsViewController.swift */; };
 		3261DC3F68699547C64331CB /* QuireAI in Frameworks */ = {isa = PBXBuildFile; productRef = B8E56AC79E05F55BF6FD5247 /* QuireAI */; };
+		382201E4D98265D2C0D3DB09 /* EditorScalingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13BEA34F928B98CE796A71C7 /* EditorScalingTests.swift */; };
 		3B55385AEFEACD9D37EDC55D /* QuireDocuments in Frameworks */ = {isa = PBXBuildFile; productRef = FB9DA81A8CCFEBF4527CCA40 /* QuireDocuments */; };
 		3CA3B24DCE7C44E1DBB9A4F8 /* QuireDesignTokens in Frameworks */ = {isa = PBXBuildFile; productRef = 36B718614483E35759A9A7D5 /* QuireDesignTokens */; };
 		3D46211A619AE6F4653E995F /* QuireEditor in Frameworks */ = {isa = PBXBuildFile; productRef = 37D8662678A53BD14A722AEF /* QuireEditor */; };
@@ -109,6 +110,7 @@
 		09A8EFE31627974FB82823AC /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		0B206099ADFAEA34BA028156 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
 		0C14E3D91F744CEA9D58AEF9 /* TestDoubles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDoubles.swift; sourceTree = "<group>"; };
+		13BEA34F928B98CE796A71C7 /* EditorScalingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorScalingTests.swift; sourceTree = "<group>"; };
 		19E3883C05EDFFB928A8918D /* AppCoordinator+Editor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppCoordinator+Editor.swift"; sourceTree = "<group>"; };
 		1A227EF6093EDADF83021845 /* CompareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompareSheet.swift; sourceTree = "<group>"; };
 		1DA17CC55FBD5D25D5567095 /* DemoBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoBannerView.swift; sourceTree = "<group>"; };
@@ -378,6 +380,7 @@
 			children = (
 				6D780019926899E19388454E /* AppEnvironmentTests.swift */,
 				E7B419614FCFD3213BE1FB66 /* DiffRendererTests.swift */,
+				13BEA34F928B98CE796A71C7 /* EditorScalingTests.swift */,
 				2F950D27393CA057E876F836 /* RelativeDateTextTests.swift */,
 				680E5E82EC792CA68AE6F52F /* SuggestionFlowTests.swift */,
 				0C14E3D91F744CEA9D58AEF9 /* TestDoubles.swift */,
@@ -781,6 +784,7 @@
 			files = (
 				477093563D11225225F4F62D /* AppEnvironmentTests.swift in Sources */,
 				F9C2023C3C6E142C357C82DF /* DiffRendererTests.swift in Sources */,
+				382201E4D98265D2C0D3DB09 /* EditorScalingTests.swift in Sources */,
 				60B09232EBB48A6FA170DA22 /* RelativeDateTextTests.swift in Sources */,
 				C1F64819EBEC15642A46022F /* SuggestionFlowTests.swift in Sources */,
 				DA3839695D0D610ED2ABBDB4 /* TestDoubles.swift in Sources */,
