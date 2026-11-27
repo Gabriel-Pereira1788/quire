@@ -26,7 +26,7 @@ final class QuireUITests: XCTestCase {
     }
 
     func test_launch_whenLibraryIsEmpty_showsEmptyState() {
-        XCTAssertTrue(app.staticTexts["No documents yet"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Nenhum documento ainda"].waitForExistence(timeout: 5))
     }
 
     func test_newDocument_opensEditorAndCountsTypedWords() {
@@ -34,7 +34,8 @@ final class QuireUITests: XCTestCase {
 
         app.textViews["editor.text"].typeText("Hello brave new world")
 
-        XCTAssertTrue(app.staticTexts["4 words"].waitForExistence(timeout: 5))
+        let subtitle = app.navigationBars.staticTexts.containing(NSPredicate(format: "label CONTAINS '4 palavras'"))
+        XCTAssertTrue(subtitle.firstMatch.waitForExistence(timeout: 5))
     }
 
     func test_assistant_whenAskingAQuestion_repliesInDemoMode() {
@@ -47,7 +48,8 @@ final class QuireUITests: XCTestCase {
         composer.typeText("What is this about?")
         app.buttons["assistant.send"].tap()
 
-        let reply = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'no AI model is connected'"))
+        let phrase = NSPredicate(format: "label CONTAINS 'nenhum modelo de IA está conectado'")
+        let reply = app.staticTexts.containing(phrase)
         XCTAssertTrue(reply.firstMatch.waitForExistence(timeout: 10))
     }
 
@@ -56,7 +58,9 @@ final class QuireUITests: XCTestCase {
         app.textViews["editor.text"].typeText("Notes on writing")
         app.navigationBars.buttons.firstMatch.tap()
 
-        XCTAssertTrue(app.tables["library.list"].staticTexts["Notes on writing"].waitForExistence(timeout: 5))
+        let phrase = NSPredicate(format: "label CONTAINS 'Notes on writing'")
+        let preview = app.tables["library.list"].staticTexts.containing(phrase)
+        XCTAssertTrue(preview.firstMatch.waitForExistence(timeout: 5))
     }
 
     func test_improve_whenSelectingText_proposesAChangeThatCanBeApplied() {
@@ -67,7 +71,7 @@ final class QuireUITests: XCTestCase {
         text.press(forDuration: 1.2)
         app.menuItems["Select All"].tap()
         snapshot("menu")
-        app.descendants(matching: .any)["Improve writing"].firstMatch.tap()
+        app.descendants(matching: .any)["Melhorar"].firstMatch.tap()
         snapshot("after-improve")
         let review = app.buttons["assistant.review"].firstMatch
         XCTAssertTrue(review.waitForExistence(timeout: 10))

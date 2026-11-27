@@ -19,7 +19,6 @@ final class EditorViewController: UIViewController {
     private let library: DocumentListViewModel
     private let documentID: UUID
     private let textView = EditorTextView()
-    private let statusBar = EditorStatusBar()
     private var cancellables = Set<AnyCancellable>()
 
     init(library: DocumentListViewModel, documentID: UUID) {
@@ -33,7 +32,7 @@ final class EditorViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = Theme.Color.canvas
+        view.backgroundColor = Theme.Color.paper
         layout()
         configureNavigation()
         textView.delegate = self
@@ -57,15 +56,12 @@ final class EditorViewController: UIViewController {
     }
 
     private func layout() {
-        view.addSubviews(textView, statusBar)
+        view.addSubviews(textView)
         NSLayoutConstraint.activate([
             textView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             textView.leadingAnchor.constraint(equalTo: view.readableContentGuide.leadingAnchor),
             textView.trailingAnchor.constraint(equalTo: view.readableContentGuide.trailingAnchor),
-            textView.bottomAnchor.constraint(equalTo: statusBar.topAnchor),
-            statusBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            statusBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            statusBar.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
+            textView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
         ])
     }
 
@@ -73,24 +69,33 @@ final class EditorViewController: UIViewController {
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.style = .editor
         navigationItem.renameDelegate = self
-        let open = UIAction(image: UIImage(systemName: "sparkles")) { [weak self] _ in
+        let open = UIAction(image: UIImage(systemName: "text.bubble")) { [weak self] _ in
             guard let self else { return }
             delegate?.editorDidRequestAssistant(self)
         }
         let assistant = UIBarButtonItem(primaryAction: open)
-        assistant.accessibilityLabel = "Assistant"
+        assistant.accessibilityLabel = "Assistente"
         assistant.accessibilityIdentifier = "editor.assistant"
         navigationItem.rightBarButtonItem = assistant
         refreshChrome()
     }
 
     private func refreshChrome() {
-        navigationItem.title = library.documents.first { $0.id == documentID }?.title ?? "Untitled"
+        navigationItem.title = library.documents.first { $0.id == documentID }?.title ?? "Sem título"
         refreshStatus()
     }
 
     private func refreshStatus() {
-        statusBar.update(saveState: library.saveState, words: TextMetrics.wordCount(textView.text))
+        let words = TextMetrics.wordCount(textView.text)
+        navigationItem.subtitle = "\(words) \(words == 1 ? "palavra" : "palavras") · \(saveText)"
+    }
+
+    private var saveText: String {
+        switch library.saveState {
+        case .saved: return "Salvo"
+        case .saving: return "Salvando…"
+        case .failed: return "Não foi possível salvar"
+        }
     }
 }
 

@@ -16,7 +16,7 @@ final class SettingsViewController: UITableViewController {
     init(settings: SettingsViewModel) {
         self.settings = settings
         super.init(style: .insetGrouped)
-        title = "Settings"
+        title = "Ajustes"
     }
 
     @available(*, unavailable)
@@ -24,7 +24,7 @@ final class SettingsViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        tableView.backgroundColor = Theme.Color.canvas
+        tableView.backgroundColor = Theme.Color.surface
         let done = UIAction { [weak self] _ in self?.save() }
         navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: done)
         modelCell.configure(placeholder: "openrouter/auto", text: settings.modelName, isSecure: false)
@@ -34,8 +34,8 @@ final class SettingsViewController: UITableViewController {
     }
 
     private var keyPlaceholder: String {
-        if settings.envKeyPresent { return "Using OPENROUTER_API_KEY" }
-        return settings.hasStoredKey ? "•••••••• (saved in Keychain)" : "sk-or-v1-…"
+        if settings.envKeyPresent { return "Usando OPENROUTER_API_KEY" }
+        return settings.hasStoredKey ? "•••••••• (salva no Keychain)" : "sk-or-v1-…"
     }
 
     private func save() {
@@ -58,9 +58,9 @@ final class SettingsViewController: UITableViewController {
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch Section(rawValue: section) {
-        case .engine: return "AI engine"
-        case .openRouter: return "OpenRouter model"
-        case .key: return "API key"
+        case .engine: return "Motor de IA"
+        case .openRouter: return "Modelo do OpenRouter"
+        case .key: return "Chave de API"
         case .none: return nil
         }
     }
@@ -68,13 +68,14 @@ final class SettingsViewController: UITableViewController {
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         switch Section(rawValue: section) {
         case .engine:
-            return settings.onDeviceAvailable ? nil : "On-device (Apple Intelligence) isn’t available on this device."
+            return settings.onDeviceAvailable
+                ? nil : "A IA no aparelho (Apple Intelligence) não está disponível neste aparelho."
         case .openRouter:
-            return "Any OpenRouter model id, e.g. \"anthropic/claude-sonnet-4.5\". "
-                + "\"openrouter/auto\" lets OpenRouter pick."
+            return "Qualquer id de modelo do OpenRouter, por exemplo \"anthropic/claude-sonnet-4.5\". "
+                + "\"openrouter/auto\" deixa o OpenRouter escolher."
         case .key:
-            return "Stored in the Keychain. Documents are sent to the provider only when you ask the assistant "
-                + "something. Without a key, Quire runs in clearly labelled demo mode."
+            return "Guardada no Keychain. Os documentos só vão ao provedor quando você pede algo ao assistente. "
+                + "Sem chave, o Quire funciona em modo demonstração, claramente identificado."
         case .none:
             return nil
         }
@@ -84,7 +85,7 @@ final class SettingsViewController: UITableViewController {
         switch Section(rawValue: indexPath.section) {
         case .openRouter: return modelCell
         case .key where indexPath.row == 0: return keyCell
-        case .key: return actionCell(title: "Remove saved key", destructive: true)
+        case .key: return actionCell(title: "Remover chave salva", destructive: true)
         default: return engineCell(AIEngine.allCases[indexPath.row])
         }
     }
@@ -105,10 +106,10 @@ final class SettingsViewController: UITableViewController {
 
     private func engineCell(_ engine: AIEngine) -> UITableViewCell {
         let cell = UITableViewCell()
-        cell.backgroundColor = Theme.Color.raised
+        cell.backgroundColor = Theme.Color.card
         var content = cell.defaultContentConfiguration()
         content.text = engine.title
-        content.textProperties.color = Theme.Color.textPrimary
+        content.textProperties.color = Theme.Color.ink
         cell.contentConfiguration = content
         cell.accessoryType = engine == settings.engine ? .checkmark : .none
         cell.tintColor = Theme.Color.accent
@@ -117,10 +118,10 @@ final class SettingsViewController: UITableViewController {
 
     private func actionCell(title: String, destructive: Bool) -> UITableViewCell {
         let cell = UITableViewCell()
-        cell.backgroundColor = Theme.Color.raised
+        cell.backgroundColor = Theme.Color.card
         var content = cell.defaultContentConfiguration()
         content.text = title
-        content.textProperties.color = destructive ? Theme.Color.danger : Theme.Color.accentText
+        content.textProperties.color = destructive ? Theme.Color.error : Theme.Color.accent
         cell.contentConfiguration = content
         return cell
     }

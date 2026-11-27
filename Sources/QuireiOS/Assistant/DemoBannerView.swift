@@ -8,9 +8,10 @@ final class DemoBannerView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = Theme.Color.noticeFill
-        label.font = Theme.Font.caption
-        label.textColor = Theme.Color.notice
+        label.font = Theme.Font.note
+        label.textColor = Theme.Color.newIdea
         label.numberOfLines = 0
+        label.text = "Modo demonstração. A IA não lê seu texto."
         addSubviews(label)
         label.pinEdges(to: self, insets: UIEdgeInsets(top: 8, left: 16, bottom: 8, right: 16))
         isHidden = true
@@ -19,8 +20,7 @@ final class DemoBannerView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    func update(reason: String?) {
-        label.text = reason.map { "Sample replies. " + $0.replacingOccurrences(of: " (⌘,)", with: "") }
-        isHidden = reason == nil
+    func update(isDemo: Bool) {
+        isHidden = !isDemo
     }
 }

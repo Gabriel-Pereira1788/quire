@@ -9,7 +9,7 @@ final class EditorTextView: UITextView {
         backgroundColor = .clear
         tintColor = Theme.Color.accent
         textContainer.lineFragmentPadding = 0
-        textContainerInset = UIEdgeInsets(top: 24, left: 0, bottom: 24, right: 0)
+        textContainerInset = UIEdgeInsets(top: 24, left: 20, bottom: 24, right: 8)
         keyboardDismissMode = .interactive
         alwaysBounceVertical = true
         typingAttributes = MarkdownStyler.baseAttributes

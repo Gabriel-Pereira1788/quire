@@ -7,10 +7,10 @@ final class TextFieldCell: UITableViewCell {
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        backgroundColor = Theme.Color.raised
+        backgroundColor = Theme.Color.card
         selectionStyle = .none
         textField.font = Theme.Font.body
-        textField.textColor = Theme.Color.textPrimary
+        textField.textColor = Theme.Color.ink
         textField.autocapitalizationType = .none
         textField.autocorrectionType = .no
         textField.clearButtonMode = .whileEditing
@@ -28,7 +28,7 @@ final class TextFieldCell: UITableViewCell {
 
     func configure(placeholder: String, text: String, isSecure: Bool) {
         textField.attributedPlaceholder = NSAttributedString(
-            string: placeholder, attributes: [.foregroundColor: Theme.Color.textTertiary])
+            string: placeholder, attributes: [.foregroundColor: Theme.Color.ink2])
         textField.text = text
         textField.isSecureTextEntry = isSecure
     }

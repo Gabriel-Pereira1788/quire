@@ -107,7 +107,6 @@ targets:
       properties:
         CFBundleDisplayName: Quire
         UILaunchScreen: {}
-        UIUserInterfaceStyle: Dark
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
           UISceneConfigurations:

@@ -27,6 +27,18 @@ final class DiffRendererTests: XCTestCase {
         XCTAssertEqual(background, Theme.Color.insertedFill)
     }
 
+    func test_render_whenWordInserted_underlinesItSoColorIsNotTheOnlyCue() {
+        let text = DiffRenderer.render(original: "keep", revised: "keep new")
+
+        XCTAssertNotNil(text.attribute(.underlineStyle, at: 5, effectiveRange: nil))
+    }
+
+    func test_changeCount_countsRunsOfChangesNotWords() {
+        XCTAssertEqual(DiffRenderer.changeCount(original: "keep one two end", revised: "keep uno end"), 1)
+        XCTAssertEqual(DiffRenderer.changeCount(original: "a b c d", revised: "x b y d"), 2)
+        XCTAssertEqual(DiffRenderer.changeCount(original: "same", revised: "same"), 0)
+    }
+
     func test_render_whenTextsMatch_addsNoHighlight() {
         let text = DiffRenderer.render(original: "same", revised: "same")
 

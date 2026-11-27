@@ -15,22 +15,22 @@ extension AppCoordinator: LibraryViewControllerDelegate {
 
     func library(_ controller: LibraryViewController, didRequestRename id: UUID) {
         let current = environment.library.documents.first { $0.id == id }?.title ?? ""
-        let alert = UIAlertController(title: "Rename", message: nil, preferredStyle: .alert)
+        let alert = UIAlertController(title: "Renomear", message: nil, preferredStyle: .alert)
         alert.addTextField { $0.text = current }
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Rename", style: .default) { [weak self, weak alert] _ in
+        alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Renomear", style: .default) { [weak self, weak alert] _ in
             self?.environment.library.rename(id, to: alert?.textFields?.first?.text ?? "")
         })
         presenter.present(alert, animated: true)
     }
 
     func library(_ controller: LibraryViewController, didRequestDelete id: UUID) {
-        let title = environment.library.documents.first { $0.id == id }?.title ?? "This document"
-        let alert = UIAlertController(title: "Delete document?",
-                                      message: "“\(title)” and its assistant conversation will be deleted.",
+        let title = environment.library.documents.first { $0.id == id }?.title ?? "Este documento"
+        let alert = UIAlertController(title: "Apagar documento?",
+                                      message: "“\(title)” e a conversa dele com o assistente serão apagados.",
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Apagar", style: .destructive) { [weak self] _ in
             guard let self else { return }
             environment.library.delete(id)
             if openID == id { closeDocument() }

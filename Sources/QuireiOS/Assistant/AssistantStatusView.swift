@@ -1,23 +1,32 @@
-// One-line strip above the composer: progress with Stop, or an error with Dismiss.
+// One line above the composer: "Pensando…" with pulsing dots, or an error that says nothing was changed.
 
 import UIKit
 
 final class AssistantStatusView: UIView {
-    var onStop: () -> Void = {}
     var onDismiss: () -> Void = {}
 
     private let label = UILabel()
-    private lazy var stopButton = Components.button("Stop", kind: .plain) { [weak self] in self?.onStop() }
-    private lazy var dismissButton = Components.button("Dismiss", kind: .plain) { [weak self] in self?.onDismiss() }
+    private let dots = UIStackView(axis: .horizontal, spacing: 4)
+    private lazy var dismissButton = Components.button("Dispensar", kind: .quiet, height: 32) { [weak self] in
+        self?.onDismiss()
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        label.font = Theme.Font.caption
+        label.font = Theme.Font.voice
         label.numberOfLines = 0
-        let stack = UIStackView(axis: .horizontal, spacing: 8, views: [label, stopButton, dismissButton])
+        for alpha in [1, 0.55, 0.25] as [CGFloat] {
+            let dot = UIView()
+            dot.backgroundColor = Theme.Color.pencil.withAlphaComponent(alpha)
+            dot.layer.cornerRadius = 3
+            dot.widthAnchor.constraint(equalToConstant: 6).isActive = true
+            dot.heightAnchor.constraint(equalToConstant: 6).isActive = true
+            dots.addArrangedSubview(dot)
+        }
+        let stack = UIStackView(axis: .horizontal, spacing: 10, views: [dots, label, dismissButton])
         stack.alignment = .center
         addSubviews(stack)
-        stack.pinEdges(to: self, insets: UIEdgeInsets(top: 4, left: 16, bottom: 4, right: 8))
+        stack.pinEdges(to: self, insets: UIEdgeInsets(top: 6, left: 16, bottom: 6, right: 8))
         isHidden = true
     }
 
@@ -26,9 +35,9 @@ final class AssistantStatusView: UIView {
 
     func update(isWorking: Bool, error: String?) {
         isHidden = !isWorking && error == nil
-        stopButton.isHidden = !isWorking
+        dots.isHidden = !isWorking
         dismissButton.isHidden = isWorking
-        label.text = isWorking ? "Reading the document…" : error
-        label.textColor = isWorking ? Theme.Color.textTertiary : Theme.Color.danger
+        label.text = isWorking ? "Pensando · lendo o documento" : error
+        label.textColor = isWorking ? Theme.Color.pencil : Theme.Color.error
     }
 }

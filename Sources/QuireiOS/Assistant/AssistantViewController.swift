@@ -26,7 +26,7 @@ final class AssistantViewController: UIViewController {
     init(assistant: AssistantViewModel) {
         self.assistant = assistant
         super.init(nibName: nil, bundle: nil)
-        title = "Assistant"
+        title = "Assistente"
     }
 
     @available(*, unavailable)
@@ -34,7 +34,7 @@ final class AssistantViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = Theme.Color.canvas
+        view.backgroundColor = Theme.Color.surface
         configureTable()
         configureNavigation()
         wireCallbacks()
@@ -65,7 +65,7 @@ final class AssistantViewController: UIViewController {
         navigationItem.rightBarButtonItem?.accessibilityIdentifier = "assistant.close"
         let clear = UIAction(image: UIImage(systemName: "trash")) { [weak self] _ in self?.assistant.clear() }
         navigationItem.leftBarButtonItem = UIBarButtonItem(primaryAction: clear)
-        navigationItem.leftBarButtonItem?.accessibilityLabel = "Clear conversation"
+        navigationItem.leftBarButtonItem?.accessibilityLabel = "Limpar conversa"
     }
 
     private func wireCallbacks() {
@@ -76,7 +76,7 @@ final class AssistantViewController: UIViewController {
             guard let self else { return }
             delegate?.assistantDidRequestSend(self)
         }
-        status.onStop = { [weak self] in self?.assistant.cancel() }
+        composer.onStop = { [weak self] in self?.assistant.cancel() }
         status.onDismiss = { [weak self] in self?.assistant.lastError = nil }
     }
 
@@ -104,11 +104,17 @@ final class AssistantViewController: UIViewController {
         sheet.animateChanges { sheet.selectedDetentIdentifier = .large }
     }
 
+    private var subtitleText: String {
+        let engine = assistant.isDemo ? "Demonstração" : assistant.provider.displayName
+        return "Documento inteiro · \(engine)"
+    }
+
     private func refresh() {
-        banner.update(reason: assistant.demoReason)
+        banner.update(isDemo: assistant.isDemo)
+        navigationItem.subtitle = subtitleText
         status.update(isWorking: assistant.isWorking, error: assistant.lastError)
         if composer.text != assistant.draft { composer.text = assistant.draft }
-        composer.update(quote: assistant.pendingQuote, canSend: !assistant.isWorking)
+        composer.update(quote: assistant.pendingQuote, working: assistant.isWorking)
         if tableView.backgroundView == nil && assistant.messages.isEmpty { tableView.backgroundView = makeEmptyState() }
         guard rendered != assistant.messages else { return }
         rendered = assistant.messages
@@ -120,9 +126,9 @@ final class AssistantViewController: UIViewController {
     }
 
     private func makeEmptyState() -> UIView {
-        EmptyStateView(title: "Think out loud about this document.",
-                       message: "Ask a question, or select a passage and choose Improve, Develop or Discuss. "
-                           + "Nothing in your document changes unless you apply it.")
+        EmptyStateView(title: "Pense em voz alta sobre este documento.",
+                       message: "Faça uma pergunta ou selecione um trecho e escolha Melhorar, Desenvolver ou Discutir. "
+                           + "Nada muda no seu texto a menos que você aplique.")
     }
 }
 
@@ -131,11 +137,10 @@ extension AssistantViewController: UITableViewDataSource {
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: MessageCell.identifier, for: indexPath)
-        (cell as? MessageCell)?.configure(rendered[indexPath.row],
-                                          onReview: { [weak self] proposal in
+        (cell as? MessageCell)?.configure(rendered[indexPath.row]) { [weak self] proposal in
             guard let self else { return }
             delegate?.assistant(self, didRequestReview: proposal)
-        }, onCopy: { UIPasteboard.general.string = $0.revised })
+        }
         return cell
     }
 }

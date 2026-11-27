@@ -27,9 +27,9 @@ final class AppCoordinator: NSObject {
         flow.onReview = { [weak self] in self?.showCompare($0) }
         flow.onAssistantNeeded = { [weak self] in self?.showAssistant() }
         flow.onApplyFailed = { [weak self] in
-            self?.showAlert(title: "Couldn’t apply",
-                            message: "The original passage has changed since this suggestion was made. "
-                                + "Your text is untouched.")
+            self?.showAlert(title: "Não foi possível aplicar",
+                            message: "O trecho original mudou desde que esta sugestão foi feita. "
+                                + "Seu texto continua intacto.")
         }
     }
 
@@ -40,7 +40,7 @@ final class AppCoordinator: NSObject {
         split.preferredDisplayMode = .oneBesideSecondary
         split.preferredSplitBehavior = .tile
         split.delegate = self
-        split.view.backgroundColor = Theme.Color.canvas
+        split.view.backgroundColor = Theme.Color.paper
         showPlaceholder()
         window.rootViewController = split
         window.tintColor = Theme.Color.accent
@@ -73,10 +73,10 @@ final class AppCoordinator: NSObject {
 
     private func showPlaceholder() {
         let placeholder = UIViewController()
-        placeholder.view.backgroundColor = Theme.Color.canvas
-        let empty = EmptyStateView(title: "A quiet place to think in writing.",
-                                   message: "Write freely. When you want a second mind, select a passage and ask — "
-                                       + "the assistant suggests, you decide.")
+        placeholder.view.backgroundColor = Theme.Color.paper
+        let empty = EmptyStateView(title: "Um lugar quieto para pensar por escrito.",
+                                   message: "Escreva livremente. Quando quiser uma segunda mente, "
+                                       + "selecione um trecho e peça — o assistente sugere, você decide.")
         placeholder.view.addSubviews(empty)
         empty.pinEdges(to: placeholder.view.safeAreaLayoutGuide)
         editorNav.setViewControllers([placeholder], animated: false)
