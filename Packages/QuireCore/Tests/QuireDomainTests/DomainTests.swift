@@ -31,11 +31,11 @@ final class DomainTests: XCTestCase {
     func test_aiErrorDescription_whenHTTP_truncatesBodyTo160Characters() {
         let error = AIError.http(500, String(repeating: "x", count: 400))
 
-        XCTAssertEqual(error.errorDescription, "The provider returned 500. " + String(repeating: "x", count: 160))
+        XCTAssertEqual(error.errorDescription, "O provedor respondeu 500. " + String(repeating: "x", count: 160))
     }
 
     func test_intentKindTitle_coversEveryCase() {
         XCTAssertEqual([IntentKind.improves, .reorders, .newIdea, .question].map(\.title),
-                       ["Improves wording", "Reorders your idea", "Introduces a new idea", "Question for you"])
+                       ["Melhora a redação", "Reorganiza sua ideia", "Introduz uma ideia nova", "Pergunta para você"])
     }
 }

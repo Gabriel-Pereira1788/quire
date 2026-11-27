@@ -11,7 +11,7 @@ public struct FoundationModelsProvider: AIProvider {
     public init() {}
 
     public var isDemo: Bool { false }
-    public var displayName: String { "On-device (Apple Intelligence)" }
+    public var displayName: String { "IA no aparelho" }
 
     /// Hardware, OS setting and region all gate this — check before every session.
     public static var isAvailable: Bool {

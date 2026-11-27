@@ -38,14 +38,15 @@ public final class AssistantViewModel: ObservableObject {
         guard provider.isDemo else { return nil }
         switch configuration.engine {
         case .demo:
-            return "Demo mode is selected in Settings (⌘,)."
+            return "O modo demonstração está ativado em Ajustes (⌘,)."
         case .online:
-            return "No OpenRouter API key is configured. Add one in Settings (⌘,)."
+            return "Nenhuma chave de API do OpenRouter está configurada. Adicione uma em Ajustes (⌘,)."
         case .onDevice:
-            return "On-device (Apple Intelligence) isn’t available on this Mac. Turn it on in System Settings, or pick a different engine in Settings (⌘,)."
+            return "A IA no aparelho (Apple Intelligence) não está disponível neste Mac. "
+                + "Ative-a em Ajustes do Sistema ou escolha outro motor em Ajustes (⌘,)."
         case .automatic:
-            return "No OpenRouter key is set and on-device (Apple Intelligence) isn’t available on this Mac. "
-                + "Add a key or turn on Apple Intelligence in Settings (⌘,)."
+            return "Não há chave do OpenRouter e a IA no aparelho (Apple Intelligence) não está disponível neste Mac. "
+                + "Adicione uma chave ou ative a Apple Intelligence em Ajustes (⌘,)."
         }
     }
 
@@ -65,9 +66,9 @@ public final class AssistantViewModel: ObservableObject {
         do {
             messages = try conversations.load(for: id)
         } catch StorageError.corruptConversation {
-            lastError = "This conversation couldn’t be read. A copy of the file was kept next to it."
+            lastError = "Não foi possível ler esta conversa. Uma cópia do arquivo foi guardada ao lado dele."
         } catch {
-            lastError = "This conversation couldn’t be loaded."
+            lastError = "Não foi possível carregar esta conversa."
         }
     }
 
@@ -105,7 +106,7 @@ public final class AssistantViewModel: ObservableObject {
     }
 
     public func develop(passage: String, title: String, body: String) {
-        append(ChatMessage(id: UUID(), role: .user, text: "Help me develop this idea.", quote: passage))
+        append(ChatMessage(id: UUID(), role: .user, text: "Ajude-me a desenvolver esta ideia.", quote: passage))
         run {
             let reply = try await self.provider.complete(system: Prompts.system,
                 messages: [AIMessage(role: .user, content: Prompts.develop(passage: passage, title: title, body: body))])
@@ -115,7 +116,7 @@ public final class AssistantViewModel: ObservableObject {
 
     /// Requests an improvement; resolves to a Proposal attached to an assistant message.
     public func improve(passage: String, range: NSRange, title: String, body: String, completion: ((Proposal) -> Void)? = nil) {
-        append(ChatMessage(id: UUID(), role: .user, text: "Improve the writing of this passage.", quote: passage))
+        append(ChatMessage(id: UUID(), role: .user, text: "Melhore a redação deste trecho.", quote: passage))
         run {
             let raw = try await self.provider.complete(system: Prompts.system,
                 messages: [AIMessage(role: .user, content: Prompts.improve(passage: passage, title: title, body: body))])
@@ -125,7 +126,7 @@ public final class AssistantViewModel: ObservableObject {
             }
             if rev.text == passage {
                 self.append(ChatMessage(id: UUID(), role: .assistant,
-                                        text: "This passage already reads clearly — I have no changes to suggest.",
+                                        text: "Este trecho já está claro — não tenho mudanças a sugerir.",
                                         isDemo: self.provider.isDemo))
                 return
             }
@@ -133,7 +134,8 @@ public final class AssistantViewModel: ObservableObject {
                              original: passage, revised: rev.text, notes: rev.notes,
                              intentRaw: rev.intent == .reorders ? "reorders" : "improves",
                              status: .pending, isDemo: self.provider.isDemo)
-            let summary = rev.notes.isEmpty ? "Here’s a suggested revision." : rev.notes.prefix(3).joined(separator: " ")
+            let notes = rev.notes.prefix(3).joined(separator: " ")
+            let summary = rev.notes.isEmpty ? "Esta é uma sugestão de revisão." : notes
             self.append(ChatMessage(id: UUID(), role: .assistant, text: summary, proposal: proposal, isDemo: self.provider.isDemo))
             completion?(proposal)
         }
@@ -187,7 +189,7 @@ public final class AssistantViewModel: ObservableObject {
         do {
             try conversations.save(messages, for: documentID)
         } catch {
-            lastError = "This conversation couldn’t be saved. It is only kept in memory for now."
+            lastError = "Não foi possível salvar esta conversa. Por enquanto ela só existe na memória."
         }
     }
 }

@@ -34,7 +34,7 @@ final class AssistantProposalTests: AssistantTestCase {
         await waitUntilIdle(sut)
 
         XCTAssertNil(sut.messages.last?.proposal)
-        XCTAssertEqual(sut.messages.last?.text, "This passage already reads clearly — I have no changes to suggest.")
+        XCTAssertEqual(sut.messages.last?.text, "Este trecho já está claro — não tenho mudanças a sugerir.")
     }
 
     func test_setStatus_updatesProposalAndPersists() async throws {
@@ -127,7 +127,7 @@ final class AssistantProposalTests: AssistantTestCase {
 
         sut.develop(passage: "an idea", title: "T", body: "B")
 
-        XCTAssertEqual(sut.messages.first?.text, "Help me develop this idea.")
+        XCTAssertEqual(sut.messages.first?.text, "Ajude-me a desenvolver esta ideia.")
         XCTAssertEqual(sut.messages.first?.quote, "an idea")
         XCTAssertTrue(sut.isWorking)
     }

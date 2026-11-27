@@ -30,7 +30,8 @@ final class AssistantConversationTests: AssistantTestCase {
         sut.bind(to: documentID)
 
         XCTAssertEqual(sut.messages, [])
-        XCTAssertEqual(sut.lastError, "This conversation couldn’t be read. A copy of the file was kept next to it.")
+        XCTAssertEqual(sut.lastError,
+                       "Não foi possível ler esta conversa. Uma cópia do arquivo foi guardada ao lado dele.")
     }
 
     func test_bind_whenLoadFailsForAnotherReason_reportsGenericError() {
@@ -40,7 +41,7 @@ final class AssistantConversationTests: AssistantTestCase {
 
         sut.bind(to: documentID)
 
-        XCTAssertEqual(sut.lastError, "This conversation couldn’t be loaded.")
+        XCTAssertEqual(sut.lastError, "Não foi possível carregar esta conversa.")
     }
 
     func test_send_whenSaveFails_keepsMessagesInMemoryAndReportsError() async {
@@ -53,7 +54,7 @@ final class AssistantConversationTests: AssistantTestCase {
         await waitUntilIdle(sut)
 
         XCTAssertEqual(sut.messages.map(\.role), [.user, .assistant])
-        XCTAssertEqual(sut.lastError, "This conversation couldn’t be saved. It is only kept in memory for now.")
+        XCTAssertEqual(sut.lastError, "Não foi possível salvar esta conversa. Por enquanto ela só existe na memória.")
     }
 
     func test_bind_whenDocumentChanges_resetsTransientState() {

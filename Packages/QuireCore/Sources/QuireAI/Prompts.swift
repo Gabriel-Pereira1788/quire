@@ -16,6 +16,7 @@ public enum Prompts {
     - Point out unclear arguments, missing connections, contradictions and unsupported leaps, concretely and briefly.
     - Offer analogies, counterpoints and alternative perspectives when useful, labelled as such.
     - Never claim to have changed the document. The author applies changes themselves.
+    - Reply in the language the author writes in.
     - Be concise. Use short paragraphs; Markdown is fine.
     """
 

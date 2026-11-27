@@ -8,10 +8,10 @@ public enum AIEngine: String, CaseIterable, Codable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .automatic: return "Automatic"
+        case .automatic: return "Automático"
         case .online: return "Online (OpenRouter)"
-        case .onDevice: return "On-device (Apple Intelligence)"
-        case .demo: return "Demo mode"
+        case .onDevice: return "No aparelho (Apple Intelligence)"
+        case .demo: return "Modo demonstração"
         }
     }
 }

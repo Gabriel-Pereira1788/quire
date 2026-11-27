@@ -50,7 +50,7 @@ final class DocumentListViewModelTests: XCTestCase {
 
         sut.rename(doc.id, to: "   ")
 
-        XCTAssertEqual(sut.documents.first?.title, "Untitled")
+        XCTAssertEqual(sut.documents.first?.title, "Sem título")
     }
 
     func test_delete_removesDocumentAndSelectsTheNext() {

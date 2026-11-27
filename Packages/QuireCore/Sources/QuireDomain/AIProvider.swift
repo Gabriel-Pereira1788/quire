@@ -19,9 +19,9 @@ public enum AIError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .notConfigured: return "No AI provider is configured."
-        case .http(let code, let body): return "The provider returned \(code). \(body.prefix(160))"
-        case .badResponse: return "The provider’s response couldn’t be read."
+        case .notConfigured: return "Nenhum provedor de IA está configurado."
+        case .http(let code, let body): return "O provedor respondeu \(code). \(body.prefix(160))"
+        case .badResponse: return "Não foi possível ler a resposta do provedor."
         case .transport(let msg): return msg
         }
     }

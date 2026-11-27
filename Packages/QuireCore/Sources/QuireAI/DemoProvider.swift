@@ -23,26 +23,27 @@ public struct DemoProvider: AIProvider {
             <revision>\(cleaned)</revision>
             <intent>improves</intent>
             <notes>
-            - Demo mode: local cleanup only (spacing, filler words, capitalization). No AI model was used.
+            - Modo demonstração: só limpeza local (espaços, palavras de apoio, maiúsculas). \
+            Nenhum modelo de IA foi usado.
             </notes>
             """
         }
         if last.contains("<task>develop</task>") {
             return """
-            **Demo mode — no AI model is connected**, so I can’t analyse this passage yet.
+            **Modo demonstração — nenhum modelo de IA está conectado**, então ainda não posso analisar este trecho.
 
-            When a provider is configured, *Develop idea* looks for the implicit step in your reasoning, \
-            suggests where an example or counterpoint would strengthen it, and labels anything that would be a new idea rather than yours.
+            Quando houver um provedor configurado, *Desenvolver* procura o passo implícito no seu raciocínio, \
+            sugere onde um exemplo ou contraponto fortaleceria o texto e marca o que seria uma ideia nova, e não sua.
 
-            Add an API key in **Settings (⌘,)** to enable it.
+            Adicione uma chave de API em **Ajustes** para ativar.
             """
         }
         let words = TextMetrics.wordCount(Prompts.extract("document", from: last) ?? "")
         return """
-        **Demo mode — no AI model is connected.** I received your message and \
-        the document context (\(words) words), but I can’t respond meaningfully without a provider.
+        **Modo demonstração — nenhum modelo de IA está conectado.** Recebi sua mensagem e \
+        o contexto do documento (\(words) palavras), mas não consigo responder bem sem um provedor.
 
-        Add an OpenRouter API key in **Settings (⌘,)** to start a real conversation.
+        Adicione uma chave de API do OpenRouter em **Ajustes** para começar uma conversa de verdade.
         """
     }
 

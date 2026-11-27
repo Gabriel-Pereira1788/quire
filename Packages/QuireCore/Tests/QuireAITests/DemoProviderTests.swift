@@ -26,7 +26,7 @@ final class DemoProviderTests: XCTestCase {
 
         let reply = try await sut.complete(system: Prompts.system, messages: [AIMessage(role: .user, content: prompt)])
 
-        XCTAssertTrue(reply.contains("no AI model is connected"))
+        XCTAssertTrue(reply.contains("nenhum modelo de IA está conectado"))
     }
 
     func test_complete_whenChatting_reportsDocumentWordCount() async throws {
@@ -34,6 +34,6 @@ final class DemoProviderTests: XCTestCase {
 
         let reply = try await sut.complete(system: Prompts.system, messages: [AIMessage(role: .user, content: prompt)])
 
-        XCTAssertTrue(reply.contains("(3 words)"))
+        XCTAssertTrue(reply.contains("(3 palavras)"))
     }
 }

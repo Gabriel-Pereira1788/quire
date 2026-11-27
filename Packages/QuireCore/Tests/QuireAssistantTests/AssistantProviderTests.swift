@@ -12,13 +12,14 @@ final class AssistantProviderTests: AssistantTestCase {
         let sut = makeProviderSUT()
 
         XCTAssertTrue(sut.isDemo)
-        XCTAssertEqual(sut.demoReason, "Demo mode is selected in Settings (⌘,).")
+        XCTAssertEqual(sut.demoReason, "O modo demonstração está ativado em Ajustes (⌘,).")
     }
 
     func test_demoReason_whenOnlineWithoutKey_blamesMissingKey() {
         let sut = makeProviderSUT(configuration: TestConfiguration(engine: .online))
 
-        XCTAssertEqual(sut.demoReason, "No OpenRouter API key is configured. Add one in Settings (⌘,).")
+        XCTAssertEqual(sut.demoReason,
+                       "Nenhuma chave de API do OpenRouter está configurada. Adicione uma em Ajustes (⌘,).")
     }
 
     func test_demoReason_whenUsingRealProvider_isNil() {

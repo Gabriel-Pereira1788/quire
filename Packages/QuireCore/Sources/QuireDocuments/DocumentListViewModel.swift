@@ -45,7 +45,7 @@ public final class DocumentListViewModel: ObservableObject {
     // MARK: Mutations
 
     @discardableResult
-    public func create(title: String = "Untitled") -> DocumentMeta {
+    public func create(title: String = "Sem título") -> DocumentMeta {
         let now = Date()
         let meta = DocumentMeta(id: UUID(), title: title, created: now, modified: now, snippet: "")
         documents.insert(meta, at: 0)
@@ -59,7 +59,7 @@ public final class DocumentListViewModel: ObservableObject {
     public func rename(_ id: UUID, to newTitle: String) {
         let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let index = documents.firstIndex(where: { $0.id == id }) else { return }
-        documents[index].title = trimmed.isEmpty ? "Untitled" : trimmed
+        documents[index].title = trimmed.isEmpty ? "Sem título" : trimmed
         documents[index].modified = Date()
         writeIndex()
     }

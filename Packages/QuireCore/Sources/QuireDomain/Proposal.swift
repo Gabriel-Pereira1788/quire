@@ -38,10 +38,10 @@ public enum IntentKind: Sendable {
 
     public var title: String {
         switch self {
-        case .improves: return "Improves wording"
-        case .reorders: return "Reorders your idea"
-        case .newIdea: return "Introduces a new idea"
-        case .question: return "Question for you"
+        case .improves: return "Melhora a redação"
+        case .reorders: return "Reorganiza sua ideia"
+        case .newIdea: return "Introduz uma ideia nova"
+        case .question: return "Pergunta para você"
         }
     }
 }
