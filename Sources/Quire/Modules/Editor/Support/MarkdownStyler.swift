@@ -1,4 +1,5 @@
 import AppKit
+import QuireDesignTokens
 
 /// Live Markdown styling for the editor.
 ///

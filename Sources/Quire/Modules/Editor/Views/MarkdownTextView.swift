@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import QuireDesignTokens
 
 final class QuireTextView: NSTextView {
     var onAction: ((SelectionAction) -> Void)?

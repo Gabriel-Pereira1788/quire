@@ -6,11 +6,14 @@ let package = Package(
     platforms: [.macOS("26.0"), .iOS("26.0")],
     products: [
         .library(name: "QuireDomain", targets: ["QuireDomain"]),
+        .library(name: "QuireDesignTokens", targets: ["QuireDesignTokens"]),
         .library(name: "QuireReview", targets: ["QuireReview"])
     ],
     targets: [
         .target(name: "QuireDomain"),
         .testTarget(name: "QuireDomainTests", dependencies: ["QuireDomain"]),
+        .target(name: "QuireDesignTokens"),
+        .testTarget(name: "QuireDesignTokensTests", dependencies: ["QuireDesignTokens"]),
         .target(name: "QuireReview"),
         .testTarget(name: "QuireReviewTests", dependencies: ["QuireReview"])
     ]

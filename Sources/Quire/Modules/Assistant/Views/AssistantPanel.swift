@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import QuireDesignTokens
 import QuireDomain
 
 struct AssistantPanel: View {

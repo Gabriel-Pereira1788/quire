@@ -25,6 +25,8 @@ targets:
       - package: QuireCore
         product: QuireDomain
       - package: QuireCore
+        product: QuireDesignTokens
+      - package: QuireCore
         product: QuireReview
     settings:
       base:
