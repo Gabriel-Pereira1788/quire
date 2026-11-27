@@ -55,7 +55,7 @@ struct ThinkingIndicator: View {
             }
         }
         .onAppear { phase = true }
-        .accessibilityLabel("Working")
+        .accessibilityLabel("Trabalhando")
     }
 }
 

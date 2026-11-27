@@ -30,9 +30,9 @@ struct LibrarySidebar: View {
                         DocumentRow(doc: doc, isRenaming: model.renamingID == doc.id)
                             .tag(doc.id)
                             .contextMenu {
-                                Button("Rename…") { model.renamingID = doc.id }
+                                Button("Renomear…") { model.renamingID = doc.id }
                                 Divider()
-                                Button("Move to Trash…", role: .destructive) { model.requestDelete(doc.id) }
+                                Button("Mover para o Lixo…", role: .destructive) { model.requestDelete(doc.id) }
                             }
                     }
                 }
@@ -45,7 +45,7 @@ struct LibrarySidebar: View {
             Button { model.newDocument() } label: {
                 HStack(spacing: Q.Space.m) {
                     Image(systemName: "plus").font(.system(size: 12, weight: .medium))
-                    Text("New Document")
+                    Text("Novo documento")
                     Spacer()
                     ShortcutHint(keys: "⌘N")
                 }
@@ -76,8 +76,8 @@ struct LibrarySidebar: View {
 
     private var emptyLibrary: some View {
         VStack(spacing: Q.Space.s) {
-            Text("No documents yet").font(Q.Font.body).foregroundStyle(Q.Color.textSecondary)
-            Text("Everything you write stays on this Mac, as plain Markdown files.")
+            Text("Nenhum documento ainda").font(Q.Font.body).foregroundStyle(Q.Color.textSecondary)
+            Text("Tudo o que você escreve fica neste Mac, em arquivos Markdown.")
                 .font(Q.Font.caption).foregroundStyle(Q.Color.textTertiary)
                 .multilineTextAlignment(.center)
         }
@@ -87,8 +87,8 @@ struct LibrarySidebar: View {
 
     private var noResults: some View {
         VStack(spacing: Q.Space.s) {
-            Text("No matches for “\(query)”").font(Q.Font.body).foregroundStyle(Q.Color.textSecondary)
-            Button("Clear search") { query = "" }.buttonStyle(.qGhost)
+            Text("Nenhum resultado para “\(query)”").font(Q.Font.body).foregroundStyle(Q.Color.textSecondary)
+            Button("Limpar busca") { query = "" }.buttonStyle(.qGhost)
         }
         .frame(maxHeight: .infinity)
     }
@@ -105,7 +105,7 @@ struct DocumentRow: View {
         VStack(alignment: .leading, spacing: Q.Space.xxs) {
             HStack(alignment: .firstTextBaseline, spacing: Q.Space.m) {
                 if isRenaming {
-                    TextField("Title", text: $draft)
+                    TextField("Título", text: $draft)
                         .textFieldStyle(.plain)
                         .font(Q.Font.bodyStrong)
                         .focused($fieldFocused)

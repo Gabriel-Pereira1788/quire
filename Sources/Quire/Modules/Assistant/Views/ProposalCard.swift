@@ -25,9 +25,9 @@ struct ProposalCard: View {
                 .textSelection(.enabled)
             if proposal.status == .pending {
                 HStack(spacing: Q.Space.s) {
-                    Button("Review change") { model.review(proposal) }
+                    Button("Revisar") { model.review(proposal) }
                         .buttonStyle(QButtonStyle(kind: .primary, small: true))
-                    Button("Copy") {
+                    Button("Copiar") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(proposal.revised, forType: .string)
                     }
@@ -44,10 +44,10 @@ struct ProposalCard: View {
     @ViewBuilder private var statusBadge: some View {
         switch proposal.status {
         case .applied:
-            Label("Applied", systemImage: "checkmark")
+            Label("Aplicada", systemImage: "checkmark")
                 .font(.system(size: 10.5))
                 .foregroundStyle(Q.Color.accentText)
-        case .discarded: Text("Discarded").font(.system(size: 10.5)).foregroundStyle(Q.Color.textTertiary)
+        case .discarded: Text("Descartada").font(.system(size: 10.5)).foregroundStyle(Q.Color.textTertiary)
         case .pending: EmptyView()
         }
     }

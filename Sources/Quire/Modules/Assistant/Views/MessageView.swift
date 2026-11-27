@@ -41,7 +41,8 @@ struct MessageView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let proposal = message.proposal { ProposalCard(proposal: proposal) }
                 if message.isDemo && message.proposal == nil {
-                    Text("Sample response — demo mode").font(.system(size: 10.5)).foregroundStyle(Q.Color.textTertiary)
+                    Text("Resposta de exemplo — modo demonstração")
+                        .font(.system(size: 10.5)).foregroundStyle(Q.Color.textTertiary)
                 }
             }
         }

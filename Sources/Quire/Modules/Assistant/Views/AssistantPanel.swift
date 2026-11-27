@@ -31,9 +31,9 @@ struct AssistantPanel: View {
             QIconButton(systemImage: "sidebar.right", label: "Hide Assistant", shortcutHint: "⌥⌘0") {
                 model.toggleAssistant()
             }
-            Text("Assistant").font(.system(size: 13, weight: .semibold))
+            Text("Assistente").font(.system(size: 13, weight: .semibold))
             if assistant.isDemo {
-                Text("Demo mode")
+                Text("Modo demonstração")
                     .font(.system(size: 10.5, weight: .medium))
                     .foregroundStyle(Q.Color.notice)
                     .padding(.horizontal, Q.Space.s)
@@ -56,7 +56,7 @@ struct AssistantPanel: View {
             if let doc = model.current {
                 Text(contextLineText(doc.title))
             } else {
-                Text("No document open")
+                Text("Nenhum documento aberto")
             }
             Spacer()
         }
@@ -92,15 +92,17 @@ struct AssistantPanel: View {
                     if assistant.isWorking {
                         HStack(spacing: Q.Space.m) {
                             ThinkingIndicator()
-                            Text("Reading the document…").font(Q.Font.caption).foregroundStyle(Q.Color.textTertiary)
+                            Text("Pensando · lendo o documento")
+                                .font(Q.Font.caption).foregroundStyle(Q.Color.textTertiary)
                             Spacer()
-                            Button("Stop") { assistant.cancel() }.buttonStyle(QButtonStyle(kind: .secondary, small: true))
+                            Button("Parar") { assistant.cancel() }
+                                .buttonStyle(QButtonStyle(kind: .secondary, small: true))
                         }
                         .id("working")
                     }
                     if let err = assistant.lastError {
                         QBanner(tone: .danger, title: "The request failed.", message: err + " Your text was not changed.") {
-                            Button("Dismiss") { assistant.lastError = nil }
+                            Button("Dispensar") { assistant.lastError = nil }
                                 .buttonStyle(QButtonStyle(kind: .ghost, small: true))
                         }
                     }
@@ -118,9 +120,10 @@ struct AssistantPanel: View {
 
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: Q.Space.l) {
-            Text("Think out loud about this document.")
+            Text("Pense em voz alta sobre este documento.")
                 .font(Q.Font.bodyStrong).foregroundStyle(Q.Color.textPrimary)
-            Text("Ask a question, or select a passage and choose Improve, Develop or Discuss. Nothing in your document changes unless you apply it.")
+            Text("Faça uma pergunta ou selecione um trecho e escolha Melhorar, Desenvolver ou Discutir. "
+                 + "Nada muda no seu texto a menos que você aplique.")
                 .font(Q.Font.caption).foregroundStyle(Q.Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             FlowChips(items: ["Find contradictions", "What’s my main argument?", "Steelman the opposite"]) { prompt in
@@ -146,10 +149,11 @@ struct AssistantPanel: View {
                     Spacer()
                     Button { assistant.pendingQuote = nil } label: { Image(systemName: "xmark").font(.system(size: 9, weight: .semibold)) }
                         .buttonStyle(.plain).foregroundStyle(Q.Color.textTertiary)
-                        .accessibilityLabel("Remove quoted passage")
+                        .accessibilityLabel("Remover trecho citado")
                 }
             }
-            TextField("Ask about this document…", text: Binding(get: { assistant.draft }, set: { assistant.draft = $0 }),
+            TextField("Pergunte sobre o documento…",
+                      text: Binding(get: { assistant.draft }, set: { assistant.draft = $0 }),
                       axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(Q.Font.body)
@@ -160,7 +164,7 @@ struct AssistantPanel: View {
                     if press.modifiers.contains(.shift) { return .ignored }
                     model.sendDraft(); return .handled
                 }
-                .accessibilityLabel("Ask about this document")
+                .accessibilityLabel("Pergunte sobre o documento")
             HStack(spacing: Q.Space.m) {
                 Text(assistant.pendingQuote != nil ? "Context: selection + document" : "Context: whole document")
                     .font(.system(size: 11)).foregroundStyle(Q.Color.textTertiary)
@@ -175,7 +179,7 @@ struct AssistantPanel: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!canSend)
-                .accessibilityLabel("Send")
+                .accessibilityLabel("Enviar")
             }
         }
         .padding(.leading, Q.Space.m + 2)

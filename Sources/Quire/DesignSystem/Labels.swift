@@ -38,13 +38,13 @@ struct QSearchField: View {
                 .font(Q.Font.body)
                 .foregroundStyle(Q.Color.textPrimary)
                 .focused(focus)
-                .accessibilityLabel("Search documents")
+                .accessibilityLabel("Buscar documentos")
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(Q.Color.textTertiary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Clear search")
+                .accessibilityLabel("Limpar busca")
             } else if let shortcut {
                 ShortcutHint(keys: shortcut)
             }

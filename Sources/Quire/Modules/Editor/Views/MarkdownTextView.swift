@@ -82,7 +82,7 @@ struct MarkdownTextView: NSViewRepresentable {
         tv.typingAttributes = MarkdownStyler.baseAttributes
         tv.delegate = context.coordinator
         tv.onAction = onAction
-        tv.setAccessibilityLabel("Document text")
+        tv.setAccessibilityLabel("Texto do documento")
         tv.frame = NSRect(origin: .zero, size: scroll.contentSize)
         scroll.documentView = tv
 

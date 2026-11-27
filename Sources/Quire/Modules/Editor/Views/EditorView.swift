@@ -13,7 +13,7 @@ struct EditorView: View {
         let text = model.bodyBinding(for: doc.id)
         VStack(spacing: 0) {
             // Title — in the centered column, above the Markdown body.
-            TextField("Untitled", text: $title, axis: .vertical)
+            TextField("Sem título", text: $title, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(Q.Font.proseTitle)
                 .foregroundStyle(Q.Color.textHeading)
@@ -23,7 +23,7 @@ struct EditorView: View {
                 .frame(maxWidth: Q.Size.measure - 2 * Q.Space.page, alignment: .leading)
                 .padding(.top, Q.Space.pageTop)
                 .padding(.horizontal, Q.Space.page)
-                .accessibilityLabel("Document title")
+                .accessibilityLabel("Título do documento")
 
             ZStack(alignment: .topLeading) {
                 MarkdownTextView(text: text,
@@ -44,7 +44,7 @@ struct EditorView: View {
         .toolbar { toolbar }
         .navigationTitle(doc.title)
         .onAppear {
-            title = doc.title == "Untitled" ? "" : doc.title
+            title = doc.title == "Sem título" ? "" : doc.title
             if text.wrappedValue.isEmpty && title.isEmpty { titleFocused = true }
         }
         .onChange(of: model.titleFocusRequest) { titleFocused = true }
@@ -62,9 +62,9 @@ struct EditorView: View {
         if !model.assistantVisible {
             ToolbarItem(placement: .primaryAction) {
                 Button { model.toggleAssistant() } label: {
-                    Label("Show Assistant", systemImage: "sidebar.right")
+                    Label("Mostrar assistente", systemImage: "sidebar.right")
                 }
-                .help("Show Assistant (⌥⌘0)")
+                .help("Mostrar assistente (⌥⌘0)")
             }
         }
     }
@@ -73,7 +73,7 @@ struct EditorView: View {
         HStack(spacing: Q.Space.xl) {
             Text("Markdown")
             Text("·").accessibilityHidden(true)
-            Text("\(TextMetrics.wordCount(text)) words")
+            Text("\(TextMetrics.wordCount(text)) palavras")
         }
         .font(.system(size: 11))
         .foregroundStyle(Q.Color.textTertiary)
@@ -91,14 +91,14 @@ struct SaveStatusView: View {
     var body: some View {
         switch state {
         case .saved:
-            Label("Saved", systemImage: "checkmark")
+            Label("Salvo", systemImage: "checkmark")
                 .labelStyle(StatusLabelStyle()).foregroundStyle(Q.Color.textTertiary)
         case .saving:
-            Label("Saving…", systemImage: "circle.fill")
+            Label("Salvando…", systemImage: "circle.fill")
                 .labelStyle(StatusLabelStyle()).foregroundStyle(Q.Color.textTertiary)
         case .failed(let msg):
             Button(action: retry) {
-                Label("Couldn’t save — Retry", systemImage: "exclamationmark.circle")
+                Label("Não foi possível salvar — tentar de novo", systemImage: "exclamationmark.circle")
                     .labelStyle(StatusLabelStyle())
             }
             .buttonStyle(.plain)
@@ -150,7 +150,7 @@ struct SelectionActionBar: View {
         .overlay(RoundedRectangle(cornerRadius: Q.Radius.xl).strokeBorder(Q.Color.borderStrong))
         .shadow(color: .black.opacity(0.45), radius: 16, y: 12)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Selection actions")
+        .accessibilityLabel("Ações para a seleção")
     }
 
     private struct ActionRow: View {

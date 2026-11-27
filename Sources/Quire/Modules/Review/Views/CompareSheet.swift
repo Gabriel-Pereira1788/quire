@@ -4,7 +4,7 @@ import QuireReview
 import SwiftUI
 
 /// Review-before-apply: original vs proposed, with word-level changes marked.
-/// Nothing touches the document until "Apply change"; applying is one ⌘Z away.
+/// Nothing touches the document until "Aplicar"; applying is one ⌘Z away.
 struct CompareSheet: View {
     @EnvironmentObject private var model: AppCoordinator
     let proposal: Proposal
@@ -38,12 +38,12 @@ struct CompareSheet: View {
     private var header: some View {
         HStack(spacing: Q.Space.l) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Review change").font(Q.Font.title)
-                Text("Improve writing · \(model.current?.title ?? "")")
+                Text("Revisar").font(Q.Font.title)
+                Text("Melhorar · \(model.current?.title ?? "")")
                     .font(Q.Font.caption).foregroundStyle(Q.Color.textTertiary)
             }
             Spacer()
-            Picker("Layout", selection: $layout) {
+            Picker("Disposição", selection: $layout) {
                 ForEach(Layout.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -58,7 +58,7 @@ struct CompareSheet: View {
     @ViewBuilder private var content: some View {
         if editing {
             VStack(alignment: .leading, spacing: Q.Space.m + 2) {
-                SectionLabel("Edit the proposal before applying")
+                SectionLabel("Edite a proposta antes de aplicar")
                 TextEditor(text: $revised)
                     .font(Q.Font.proseHeadline)
                     .scrollContentBackground(.hidden)
@@ -121,9 +121,9 @@ struct CompareSheet: View {
     private var details: some View {
         HStack(alignment: .top, spacing: Q.Space.xxl) {
             VStack(alignment: .leading, spacing: Q.Space.s) {
-                SectionLabel("What changed")
+                SectionLabel("O que mudou")
                 if proposal.notes.isEmpty {
-                    Text("Wording adjustments.").font(Q.Font.caption).foregroundStyle(Q.Color.textSecondary)
+                    Text("Ajustes de redação.").font(Q.Font.caption).foregroundStyle(Q.Color.textSecondary)
                 }
                 ForEach(proposal.notes, id: \.self) {
                     Text($0).font(Q.Font.caption).foregroundStyle(Q.Color.textSecondary)
@@ -132,10 +132,10 @@ struct CompareSheet: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .leading, spacing: Q.Space.s) {
-                SectionLabel("Intent check")
+                SectionLabel("Verificação de intenção")
                 IntentTag(kind: proposal.intent)
                 if proposal.isDemo {
-                    Text("Demo mode: produced by local cleanup, not a model.")
+                    Text("Modo demonstração: produzido por limpeza local, não por um modelo.")
                         .font(Q.Font.caption).foregroundStyle(Q.Color.notice)
                 }
             }
@@ -160,7 +160,7 @@ struct CompareSheet: View {
         HStack(spacing: Q.Space.m) {
             Text(undoHint)
             Spacer()
-            Button("Discard") { model.discard(proposal) }
+            Button("Descartar") { model.discard(proposal) }
                 .buttonStyle(.qSecondary)
                 .keyboardShortcut(.cancelAction)
             Button(editing ? "Show comparison" : "Edit before applying") { editing.toggle() }
@@ -168,7 +168,7 @@ struct CompareSheet: View {
             Button {
                 model.apply(proposal, revised: revised)
             } label: {
-                HStack(spacing: Q.Space.m) { Text("Apply change"); Text("⌘↩").font(Q.Font.mono).opacity(0.7) }
+                HStack(spacing: Q.Space.m) { Text("Aplicar"); Text("⌘↩").font(Q.Font.mono).opacity(0.7) }
             }
             .buttonStyle(.qPrimary)
             .keyboardShortcut(.return, modifiers: .command)

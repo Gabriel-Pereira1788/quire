@@ -26,7 +26,6 @@ struct QuireApp: App {
             ContentView()
                 .environmentObject(model)
                 .frame(minWidth: 860, minHeight: 520)
-                .preferredColorScheme(.dark)
                 .onAppear { delegate.onTerminate = { [model] in MainActor.assumeIsolated { model.store.flush() } } }
         }
         .defaultSize(width: 1440, height: 900)
@@ -36,7 +35,6 @@ struct QuireApp: App {
         Settings {
             SettingsView()
                 .environmentObject(model)
-                .preferredColorScheme(.dark)
         }
     }
 }
@@ -49,25 +47,25 @@ struct QuireCommands: Commands {
         TextEditingCommands()
 
         CommandGroup(replacing: .newItem) {
-            Button("New Document") { model.newDocument() }
+            Button("Novo documento") { model.newDocument() }
                 .keyboardShortcut("n")
         }
         CommandGroup(after: .newItem) {
-            Button("Search Documents") { model.searchFocusRequest += 1 }
+            Button("Buscar documentos") { model.searchFocusRequest += 1 }
                 .keyboardShortcut("f", modifiers: [.command, .shift])
             Divider()
-            Button("Rename…") { model.renamingID = model.store.selectedID }
+            Button("Renomear…") { model.renamingID = model.store.selectedID }
                 .disabled(model.current == nil)
-            Button("Move to Trash…") { model.requestDelete(nil) }
+            Button("Mover para o Lixo…") { model.requestDelete(nil) }
                 .keyboardShortcut(.delete, modifiers: .command)
                 .disabled(model.current == nil)
         }
         CommandGroup(replacing: .saveItem) {
-            Button("Save") { model.store.flush() }   // autosave makes this a reassurance, not a requirement
+            Button("Salvar") { model.store.flush() }   // autosave makes this a reassurance, not a requirement
                 .keyboardShortcut("s")
         }
         CommandGroup(after: .sidebar) {
-            Button(model.assistantVisible ? "Hide Assistant" : "Show Assistant") { model.toggleAssistant() }
+            Button(model.assistantVisible ? "Hide Assistant" : "Mostrar assistente") { model.toggleAssistant() }
                 .keyboardShortcut("0", modifiers: [.command, .option])
         }
         CommandMenu("Assist") {
@@ -77,12 +75,12 @@ struct QuireCommands: Commands {
                     .disabled(!model.canRunSelectionAction)
             }
             Divider()
-            Button("Ask Assistant") {
+            Button("Perguntar ao assistente") {
                 if !model.assistantVisible { model.toggleAssistant() }
                 model.composerFocusRequest += 1
             }
             .keyboardShortcut("k", modifiers: [.command, .option])
-            Button("Stop Response") { model.assistant.cancel() }
+            Button("Parar resposta") { model.assistant.cancel() }
                 .keyboardShortcut(".", modifiers: .command)
                 .disabled(!model.assistant.isWorking)
         }

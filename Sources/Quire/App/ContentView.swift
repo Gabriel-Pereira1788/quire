@@ -31,10 +31,11 @@ struct ContentView: View {
         .alert("Delete document?",
                isPresented: Binding(get: { model.pendingDeleteID != nil }, set: { if !$0 { model.pendingDeleteID = nil } }),
                presenting: model.pendingDeleteID.flatMap { id in model.store.documents.first { $0.id == id } }) { _ in
-            Button("Move to Trash", role: .destructive) { model.confirmDelete() }
-            Button("Cancel", role: .cancel) { model.pendingDeleteID = nil }
+            Button("Mover para o Lixo", role: .destructive) { model.confirmDelete() }
+            Button("Cancelar", role: .cancel) { model.pendingDeleteID = nil }
         } message: { doc in
-            Text("“\(doc.title)” moves to the Trash and can be restored from Finder. Its assistant conversation is removed.")
+            Text("“\(doc.title)” vai para o Lixo e pode ser restaurado pelo Finder. "
+                     + "A conversa com o assistente é removida.")
         }
         .alert("Couldn’t apply the change",
                isPresented: Binding(get: { model.applyError != nil }, set: { if !$0 { model.applyError = nil } })) {
@@ -58,23 +59,24 @@ struct WelcomeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Q.Space.xxl - 2) {
-            Text("A quiet place to think in writing.")
+            Text("Um lugar quieto para pensar por escrito.")
                 .font(.system(size: 34, design: .serif))
                 .foregroundStyle(Q.Color.textHeading)
-            Text("Write freely. When you want a second mind, select a passage and ask — the assistant suggests, you decide.")
+            Text("Escreva livremente. Quando quiser uma segunda mente, selecione um trecho e peça — "
+                     + "o assistente sugere, você decide.")
                 .font(.system(size: 18, design: .serif))
                 .lineSpacing(6)
                 .foregroundStyle(Q.Color.textSecondary)
             Button { model.newDocument() } label: {
                 HStack(spacing: Q.Space.m + 2) {
-                    Text("Start a document")
+                    Text("Começar um documento")
                     Text("⌘N").font(Q.Font.mono).opacity(0.7)
                 }
             }
             .buttonStyle(.qPrimary)
             Hairline(color: Q.Color.borderSubtle).padding(.top, Q.Space.l)
             Grid(alignment: .leading, horizontalSpacing: Q.Space.xxl, verticalSpacing: Q.Space.m + 2) {
-                GridRow { hint("Improve selection", "⌥⌘I"); hint("Develop idea", "⌥⌘D") }
+                GridRow { hint("Improve selection", "⌥⌘I"); hint("Desenvolver", "⌥⌘D") }
                 GridRow { hint("Discuss selection", "⌥⌘J"); hint("Toggle assistant", "⌥⌘0") }
             }
         }
