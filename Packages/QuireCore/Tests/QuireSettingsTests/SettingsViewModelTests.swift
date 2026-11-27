@@ -1,6 +1,6 @@
 import QuireAI
 import XCTest
-@testable import Quire
+@testable import QuireSettings
 
 @MainActor
 final class SettingsViewModelTests: XCTestCase {

@@ -1,6 +1,6 @@
 import QuireAI
 import XCTest
-@testable import Quire
+@testable import QuireSettings
 
 final class SystemAISettingsTests: XCTestCase {
     private final class KeyStoreFake: APIKeyStoring {

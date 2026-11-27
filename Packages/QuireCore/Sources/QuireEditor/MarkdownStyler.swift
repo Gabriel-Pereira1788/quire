@@ -1,5 +1,8 @@
+#if canImport(UIKit)
+import UIKit
+#else
 import AppKit
-import QuireDesignTokens
+#endif
 
 /// Live Markdown styling for the editor.
 ///
@@ -7,7 +10,7 @@ import QuireDesignTokens
 /// changes attributes, never characters — so the file on disk is exactly
 /// what the user typed. Syntax marks are dimmed rather than hidden, and
 /// heading/list marks hang into the left margin so the text column stays aligned.
-@MainActor enum MarkdownStyler {
+@MainActor public enum MarkdownStyler {
 
     private static let heading = makeRegex(#"^(#{1,6})([ \t]+)(.*)$"#, options: .anchorsMatchLines)
     private static let bold = makeRegex(#"(\*\*|__)(?=\S)(.+?)(?<=\S)\1"#)
@@ -26,18 +29,18 @@ import QuireDesignTokens
         }
     }
 
-    static var baseParagraph: NSParagraphStyle {
+    public static var baseParagraph: NSParagraphStyle {
         let paragraph = NSMutableParagraphStyle()
-        paragraph.lineHeightMultiple = Q.NSFonts.lineHeightMultiple
+        paragraph.lineHeightMultiple = EditorTheme.Fonts.lineHeightMultiple
         paragraph.paragraphSpacing = 10
         return paragraph
     }
 
-    static var baseAttributes: [NSAttributedString.Key: Any] {
-        [.font: Q.NSFonts.body, .foregroundColor: Q.NSColors.prose, .paragraphStyle: baseParagraph]
+    public static var baseAttributes: [NSAttributedString.Key: Any] {
+        [.font: EditorTheme.Fonts.body, .foregroundColor: EditorTheme.Colors.prose, .paragraphStyle: baseParagraph]
     }
 
-    static func style(_ storage: NSTextStorage) {
+    public static func style(_ storage: NSTextStorage) {
         let full = NSRange(location: 0, length: storage.length)
         let text = storage.string as NSString
         storage.beginEditing()
@@ -56,17 +59,17 @@ import QuireDesignTokens
         heading.enumerateMatches(in: storage.string, range: full) { match, _, _ in
             guard let match else { return }
             let level = match.range(at: 1).length
-            let font: NSFont = level == 1 ? Q.NSFonts.h1 : (level == 2 ? Q.NSFonts.h2 : Q.NSFonts.h3)
+            let font: PlatformFont = level == 1 ? EditorTheme.Fonts.h1 : (level == 2 ? EditorTheme.Fonts.h2 : EditorTheme.Fonts.h3)
             let markerWidth = (text.substring(with: NSRange(location: match.range(at: 1).location,
                                                            length: match.range(at: 1).length + match.range(at: 2).length)) as NSString)
-                .size(withAttributes: [.font: Q.NSFonts.syntax]).width
+                .size(withAttributes: [.font: EditorTheme.Fonts.syntax]).width
             let paragraph = NSMutableParagraphStyle()
             paragraph.lineHeightMultiple = 1.15
             paragraph.paragraphSpacingBefore = level <= 2 ? 22 : 14
             paragraph.paragraphSpacing = 8
             paragraph.firstLineHeadIndent = -markerWidth   // hang the ## in the margin
-            storage.addAttributes([.font: font, .foregroundColor: Q.NSColors.heading, .paragraphStyle: paragraph], range: match.range)
-            storage.addAttributes([.font: Q.NSFonts.syntax, .foregroundColor: Q.NSColors.syntax],
+            storage.addAttributes([.font: font, .foregroundColor: EditorTheme.Colors.heading, .paragraphStyle: paragraph], range: match.range)
+            storage.addAttributes([.font: EditorTheme.Fonts.syntax, .foregroundColor: EditorTheme.Colors.syntax],
                                   range: NSRange(location: match.range(at: 1).location,
                                                  length: match.range(at: 1).length + match.range(at: 2).length))
         }
@@ -79,32 +82,32 @@ import QuireDesignTokens
             let markerRange = NSRange(location: match.range(at: 2).location,
                                       length: match.range(at: 2).length + match.range(at: 3).length)
             let markerWidth = (text.substring(with: markerRange) as NSString)
-                .size(withAttributes: [.font: Q.NSFonts.syntax]).width
+                .size(withAttributes: [.font: EditorTheme.Fonts.syntax]).width
             let indent = CGFloat(match.range(at: 1).length) * 12 + 24
             let paragraph = NSMutableParagraphStyle()
-            paragraph.lineHeightMultiple = Q.NSFonts.lineHeightMultiple
+            paragraph.lineHeightMultiple = EditorTheme.Fonts.lineHeightMultiple
             paragraph.paragraphSpacing = 4
             paragraph.firstLineHeadIndent = indent - markerWidth
             paragraph.headIndent = indent
             storage.addAttribute(.paragraphStyle, value: paragraph, range: lineRange)
-            storage.addAttributes([.font: Q.NSFonts.syntax, .foregroundColor: Q.NSColors.syntax], range: markerRange)
+            storage.addAttributes([.font: EditorTheme.Fonts.syntax, .foregroundColor: EditorTheme.Colors.syntax], range: markerRange)
         }
     }
 
     private static func styleQuote(_ storage: NSTextStorage, text: NSString, full: NSRange) {
         quote.enumerateMatches(in: storage.string, range: full) { match, _, _ in
             guard let match else { return }
-            storage.addAttributes([.font: Q.NSFonts.serif(Q.NSFonts.proseSize, italic: true),
-                                   .foregroundColor: Q.NSColors.secondary], range: match.range(at: 2))
-            storage.addAttributes([.font: Q.NSFonts.syntax, .foregroundColor: Q.NSColors.syntax], range: match.range(at: 1))
+            storage.addAttributes([.font: EditorTheme.Fonts.serif(EditorTheme.Fonts.proseSize, italic: true),
+                                   .foregroundColor: EditorTheme.Colors.secondary], range: match.range(at: 2))
+            storage.addAttributes([.font: EditorTheme.Fonts.syntax, .foregroundColor: EditorTheme.Colors.syntax], range: match.range(at: 1))
         }
     }
 
     private static func styleBold(_ storage: NSTextStorage, text: NSString, full: NSRange) {
         bold.enumerateMatches(in: storage.string, range: full) { match, _, _ in
             guard let match else { return }
-            let size = (storage.attribute(.font, at: match.range.location, effectiveRange: nil) as? NSFont)?.pointSize ?? Q.NSFonts.proseSize
-            storage.addAttributes([.font: Q.NSFonts.serif(size, weight: .semibold), .foregroundColor: Q.NSColors.heading],
+            let size = (storage.attribute(.font, at: match.range.location, effectiveRange: nil) as? PlatformFont)?.pointSize ?? EditorTheme.Fonts.proseSize
+            storage.addAttributes([.font: EditorTheme.Fonts.serif(size, weight: .semibold), .foregroundColor: EditorTheme.Colors.heading],
                                   range: match.range(at: 2))
             dimDelimiters(storage, whole: match.range, inner: match.range(at: 2))
         }
@@ -113,10 +116,10 @@ import QuireDesignTokens
     private static func styleItalic(_ storage: NSTextStorage, text: NSString, full: NSRange) {
         italic.enumerateMatches(in: storage.string, range: full) { match, _, _ in
             guard let match else { return }
-            let current = storage.attribute(.font, at: match.range(at: 2).location, effectiveRange: nil) as? NSFont
-            let size = current?.pointSize ?? Q.NSFonts.proseSize
+            let current = storage.attribute(.font, at: match.range(at: 2).location, effectiveRange: nil) as? PlatformFont
+            let size = current?.pointSize ?? EditorTheme.Fonts.proseSize
             let isBold = current?.fontDescriptor.symbolicTraits.contains(.bold) ?? false
-            storage.addAttribute(.font, value: Q.NSFonts.serif(size, weight: isBold ? .semibold : .regular, italic: true),
+            storage.addAttribute(.font, value: EditorTheme.Fonts.serif(size, weight: isBold ? .semibold : .regular, italic: true),
                                  range: match.range(at: 2))
             dimDelimiters(storage, whole: match.range, inner: match.range(at: 2))
         }
@@ -125,7 +128,7 @@ import QuireDesignTokens
     private static func styleCode(_ storage: NSTextStorage, text: NSString, full: NSRange) {
         code.enumerateMatches(in: storage.string, range: full) { match, _, _ in
             guard let match else { return }
-            storage.addAttributes([.font: Q.NSFonts.code, .backgroundColor: Q.NSColors.codeFill], range: match.range)
+            storage.addAttributes([.font: EditorTheme.Fonts.code, .backgroundColor: EditorTheme.Colors.codeFill], range: match.range)
             dimDelimiters(storage, whole: match.range, inner: match.range(at: 1))
         }
     }
@@ -134,15 +137,20 @@ import QuireDesignTokens
         link.enumerateMatches(in: storage.string, range: full) { match, _, _ in
             guard let match else { return }
             let url = text.substring(with: match.range(at: 2))
-            storage.addAttributes([.foregroundColor: Q.NSColors.link,
-                                   .underlineStyle: NSUnderlineStyle.single.rawValue,
-                                   .underlineColor: Q.NSColors.link.withAlphaComponent(0.45),
-                                   .toolTip: url], range: match.range(at: 1))
+            var linkAttributes: [NSAttributedString.Key: Any] = [
+                .foregroundColor: EditorTheme.Colors.link,
+                .underlineStyle: NSUnderlineStyle.single.rawValue,
+                .underlineColor: EditorTheme.Colors.link.withAlphaComponent(0.45)
+            ]
+            #if os(macOS)
+            linkAttributes[.toolTip] = url
+            #endif
+            storage.addAttributes(linkAttributes, range: match.range(at: 1))
             // "[", "](url)" are syntax.
-            storage.addAttribute(.foregroundColor, value: Q.NSColors.syntax,
+            storage.addAttribute(.foregroundColor, value: EditorTheme.Colors.syntax,
                                  range: NSRange(location: match.range.location, length: 1))
             let tailStart = match.range(at: 1).location + match.range(at: 1).length
-            storage.addAttributes([.foregroundColor: Q.NSColors.syntax, .font: Q.NSFonts.mono(13)],
+            storage.addAttributes([.foregroundColor: EditorTheme.Colors.syntax, .font: EditorTheme.Fonts.mono(13)],
                                   range: NSRange(location: tailStart, length: match.range.location + match.range.length - tailStart))
         }
     }
@@ -152,7 +160,7 @@ import QuireDesignTokens
         let trailStart = inner.location + inner.length
         let trail = NSRange(location: trailStart, length: whole.location + whole.length - trailStart)
         for edge in [lead, trail] where edge.length > 0 {
-            storage.addAttribute(.foregroundColor, value: Q.NSColors.syntax, range: edge)
+            storage.addAttribute(.foregroundColor, value: EditorTheme.Colors.syntax, range: edge)
         }
     }
 }

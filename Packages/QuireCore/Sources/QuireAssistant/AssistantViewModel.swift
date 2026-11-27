@@ -1,17 +1,16 @@
 import Foundation
 import QuireAI
 import QuireDomain
-import QuirePersistence
 
 /// Conversation state, one thread per document, persisted beside the document.
 @MainActor
-final class AssistantViewModel: ObservableObject {
-    @Published private(set) var messages: [ChatMessage] = []
-    @Published var draft = ""
-    @Published var pendingQuote: String?
-    @Published private(set) var isWorking = false
-    @Published var lastError: String?
-    @Published private(set) var provider: AIProvider
+public final class AssistantViewModel: ObservableObject {
+    @Published public private(set) var messages: [ChatMessage] = []
+    @Published public var draft = ""
+    @Published public var pendingQuote: String?
+    @Published public private(set) var isWorking = false
+    @Published public var lastError: String?
+    @Published public private(set) var provider: AIProvider
 
     private let conversations: any ConversationStoring
     private let configuration: any AIConfiguration
@@ -19,9 +18,9 @@ final class AssistantViewModel: ObservableObject {
     private var documentID: UUID?
     private var task: Task<Void, Never>?
 
-    init(configuration: any AIConfiguration = SystemAISettings(),
-         conversations: any ConversationStoring = ConversationRepository(),
-         makeProvider: (() -> AIProvider)? = nil) {
+    public init(configuration: any AIConfiguration,
+                conversations: any ConversationStoring,
+                makeProvider: (() -> AIProvider)? = nil) {
         let factory = AIAdapterFactory(configuration: configuration)
         let make = makeProvider ?? { factory.make() }
         self.configuration = configuration
@@ -30,12 +29,12 @@ final class AssistantViewModel: ObservableObject {
         self.provider = make()
     }
 
-    var isDemo: Bool { provider.isDemo }
+    public var isDemo: Bool { provider.isDemo }
 
     /// Why the active provider fell back to Demo — nil when a real provider is in use.
     /// Drives the banner/tooltip in `AssistantPanel`, which must not blame OpenRouter
     /// when the selected engine is On-device or Demo itself.
-    var demoReason: String? {
+    public var demoReason: String? {
         guard provider.isDemo else { return nil }
         switch configuration.engine {
         case .demo:
@@ -50,11 +49,11 @@ final class AssistantViewModel: ObservableObject {
         }
     }
 
-    func reloadProvider() { provider = makeProvider() }
+    public func reloadProvider() { provider = makeProvider() }
 
     // MARK: Document binding
 
-    func bind(to id: UUID?) {
+    public func bind(to id: UUID?) {
         guard id != documentID else { return }
         cancel()
         documentID = id
@@ -72,13 +71,13 @@ final class AssistantViewModel: ObservableObject {
         }
     }
 
-    func clear() {
+    public func clear() {
         cancel()
         messages = []
         persist()
     }
 
-    func cancel() {
+    public func cancel() {
         task?.cancel()
         task = nil
         isWorking = false
@@ -86,7 +85,7 @@ final class AssistantViewModel: ObservableObject {
 
     // MARK: Chat
 
-    func send(title: String, body: String) {
+    public func send(title: String, body: String) {
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty, !isWorking else { return }
         let quote = pendingQuote
@@ -101,11 +100,11 @@ final class AssistantViewModel: ObservableObject {
         }
     }
 
-    func discuss(passage: String) {
+    public func discuss(passage: String) {
         pendingQuote = passage
     }
 
-    func develop(passage: String, title: String, body: String) {
+    public func develop(passage: String, title: String, body: String) {
         append(ChatMessage(id: UUID(), role: .user, text: "Help me develop this idea.", quote: passage))
         run {
             let reply = try await self.provider.complete(system: Prompts.system,
@@ -115,7 +114,7 @@ final class AssistantViewModel: ObservableObject {
     }
 
     /// Requests an improvement; resolves to a Proposal attached to an assistant message.
-    func improve(passage: String, range: NSRange, title: String, body: String, completion: ((Proposal) -> Void)? = nil) {
+    public func improve(passage: String, range: NSRange, title: String, body: String, completion: ((Proposal) -> Void)? = nil) {
         append(ChatMessage(id: UUID(), role: .user, text: "Improve the writing of this passage.", quote: passage))
         run {
             let raw = try await self.provider.complete(system: Prompts.system,
@@ -140,7 +139,7 @@ final class AssistantViewModel: ObservableObject {
         }
     }
 
-    func setStatus(_ status: Proposal.Status, for proposalID: UUID, revised: String? = nil) {
+    public func setStatus(_ status: Proposal.Status, for proposalID: UUID, revised: String? = nil) {
         guard let index = messages.firstIndex(where: { $0.proposal?.id == proposalID }) else { return }
         messages[index].proposal?.status = status
         if let revised { messages[index].proposal?.revised = revised }

@@ -1,23 +1,22 @@
 import Foundation
 import Combine
 import QuireDomain
-import QuirePersistence
 
 /// Presentation state for the document library: selection, save status, search,
 /// debounced autosave. All file I/O is delegated to a `DocumentStoring`.
 @MainActor
-final class DocumentListViewModel: ObservableObject {
-    @Published private(set) var documents: [DocumentMeta] = []
-    @Published var selectedID: UUID?
-    @Published private(set) var saveState: SaveState = .saved
-    @Published var loadError: String?
+public final class DocumentListViewModel: ObservableObject {
+    @Published public private(set) var documents: [DocumentMeta] = []
+    @Published public var selectedID: UUID?
+    @Published public private(set) var saveState: SaveState = .saved
+    @Published public var loadError: String?
 
     private let repository: any DocumentStoring
     private var bodies: [UUID: String] = [:]
     private var pendingSave: [UUID: Task<Void, Never>] = [:]
     private let debounce: Duration
 
-    init(documents: any DocumentStoring = DocumentRepository(), debounce: Duration = .milliseconds(600)) {
+    public init(documents: any DocumentStoring, debounce: Duration = .milliseconds(600)) {
         self.repository = documents
         self.debounce = debounce
         load()
@@ -25,9 +24,9 @@ final class DocumentListViewModel: ObservableObject {
 
     // MARK: Queries
 
-    var selected: DocumentMeta? { documents.first { $0.id == selectedID } }
+    public var selected: DocumentMeta? { documents.first { $0.id == selectedID } }
 
-    func filtered(by query: String) -> [DocumentMeta] {
+    public func filtered(by query: String) -> [DocumentMeta] {
         let needle = query.trimmingCharacters(in: .whitespaces)
         guard !needle.isEmpty else { return documents }
         return documents.filter { meta in
@@ -36,7 +35,7 @@ final class DocumentListViewModel: ObservableObject {
         }
     }
 
-    func body(for id: UUID) -> String {
+    public func body(for id: UUID) -> String {
         if let cached = bodies[id] { return cached }
         let text = repository.readBody(id)
         bodies[id] = text
@@ -46,7 +45,7 @@ final class DocumentListViewModel: ObservableObject {
     // MARK: Mutations
 
     @discardableResult
-    func create(title: String = "Untitled") -> DocumentMeta {
+    public func create(title: String = "Untitled") -> DocumentMeta {
         let now = Date()
         let meta = DocumentMeta(id: UUID(), title: title, created: now, modified: now, snippet: "")
         documents.insert(meta, at: 0)
@@ -57,7 +56,7 @@ final class DocumentListViewModel: ObservableObject {
         return meta
     }
 
-    func rename(_ id: UUID, to newTitle: String) {
+    public func rename(_ id: UUID, to newTitle: String) {
         let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let index = documents.firstIndex(where: { $0.id == id }) else { return }
         documents[index].title = trimmed.isEmpty ? "Untitled" : trimmed
@@ -65,7 +64,7 @@ final class DocumentListViewModel: ObservableObject {
         writeIndex()
     }
 
-    func delete(_ id: UUID) {
+    public func delete(_ id: UUID) {
         pendingSave[id]?.cancel()
         documents.removeAll { $0.id == id }
         bodies[id] = nil
@@ -75,7 +74,7 @@ final class DocumentListViewModel: ObservableObject {
     }
 
     /// Called on every keystroke; persists after a short pause.
-    func updateBody(_ id: UUID, _ text: String) {
+    public func updateBody(_ id: UUID, _ text: String) {
         guard bodies[id] != text else { return }
         bodies[id] = text
         if let index = documents.firstIndex(where: { $0.id == id }) {
@@ -93,7 +92,7 @@ final class DocumentListViewModel: ObservableObject {
     }
 
     /// Writes immediately (window close, document switch, quit).
-    func flush(_ id: UUID? = nil) {
+    public func flush(_ id: UUID? = nil) {
         let ids = id.map { [$0] } ?? Array(pendingSave.keys)
         for id in ids {
             pendingSave[id]?.cancel()

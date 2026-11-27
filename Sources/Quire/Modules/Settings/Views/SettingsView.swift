@@ -1,10 +1,11 @@
 import QuireDesignTokens
 import QuireAI
+import QuireSettings
 import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var model: AppCoordinator
-    @StateObject private var settings = SettingsViewModel()
+    @StateObject private var settings = SettingsViewModel(settings: SystemAISettings())
 
     var body: some View {
         Form {

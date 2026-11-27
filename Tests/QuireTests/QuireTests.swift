@@ -1,6 +1,6 @@
+import QuireDocuments
 import QuirePersistence
 import XCTest
-@testable import Quire
 
 @MainActor
 final class DocumentListViewModelTests: XCTestCase {

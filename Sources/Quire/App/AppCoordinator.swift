@@ -1,8 +1,11 @@
 import SwiftUI
 import Combine
+import QuireAssistant
 import QuireDesignTokens
+import QuireDocuments
 import QuireDomain
 import QuirePersistence
+import QuireSettings
 
 /// Orchestrates the modules and the cross-module workflow:
 /// selection → AI action → proposal → review → apply (undoable).
@@ -31,9 +34,10 @@ final class AppCoordinator: ObservableObject {
     private var bag = Set<AnyCancellable>()
 
     init(documents: any DocumentStoring = DocumentRepository(),
-         conversations: any ConversationStoring = ConversationRepository()) {
+         conversations: any ConversationStoring = ConversationRepository(),
+         settings: any AISettingsStoring = SystemAISettings()) {
         store = DocumentListViewModel(documents: documents)
-        assistant = AssistantViewModel(conversations: conversations)
+        assistant = AssistantViewModel(configuration: settings, conversations: conversations)
         // Forward nested module changes so views observing the coordinator refresh.
         store.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
         assistant.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)

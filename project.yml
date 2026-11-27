@@ -23,6 +23,14 @@ targets:
       - path: Sources/Quire
     dependencies:
       - package: QuireCore
+        product: QuireAssistant
+      - package: QuireCore
+        product: QuireDocuments
+      - package: QuireCore
+        product: QuireEditor
+      - package: QuireCore
+        product: QuireSettings
+      - package: QuireCore
         product: QuireAI
       - package: QuireCore
         product: QuireDomain

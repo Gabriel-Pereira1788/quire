@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import QuireDesignTokens
+import QuireEditor
 
 final class QuireTextView: NSTextView {
     var onAction: ((SelectionAction) -> Void)?
@@ -75,8 +76,8 @@ struct MarkdownTextView: NSViewRepresentable {
         tv.isContinuousSpellCheckingEnabled = true
         tv.usesFindBar = true
         tv.isIncrementalSearchingEnabled = true
-        tv.insertionPointColor = Q.NSColors.insertionPoint
-        tv.selectedTextAttributes = [.backgroundColor: Q.NSColors.selection]
+        tv.insertionPointColor = EditorTheme.Colors.insertionPoint
+        tv.selectedTextAttributes = [.backgroundColor: EditorTheme.Colors.selection]
         tv.typingAttributes = MarkdownStyler.baseAttributes
         tv.delegate = context.coordinator
         tv.onAction = onAction
