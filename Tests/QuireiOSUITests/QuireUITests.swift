@@ -63,6 +63,17 @@ final class QuireUITests: XCTestCase {
         XCTAssertTrue(preview.firstMatch.waitForExistence(timeout: 5))
     }
 
+    func test_formattingBar_whenTappingBold_insertsMarkersAroundWhatYouType() {
+        createDocument()
+        let text = app.textViews["editor.text"]
+        text.typeText("hello ")
+
+        app.buttons["format.bold"].tap()
+        text.typeText("world")
+
+        XCTAssertEqual(text.value as? String, "hello **world**")
+    }
+
     func test_improve_whenSelectingText_proposesAChangeThatCanBeApplied() {
         createDocument()
         let text = app.textViews["editor.text"]

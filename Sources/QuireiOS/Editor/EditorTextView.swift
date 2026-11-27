@@ -26,6 +26,11 @@ final class EditorTextView: UITextView {
         typingAttributes = MarkdownStyler.baseAttributes
     }
 
+    func apply(_ edit: TextEdit) {
+        guard replace(range: edit.range, with: edit.replacement) else { return }
+        selectedRange = edit.selection
+    }
+
     func replace(range: NSRange, with text: String) -> Bool {
         guard let start = position(from: beginningOfDocument, offset: range.location),
               let end = position(from: start, offset: range.length),

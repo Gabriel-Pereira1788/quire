@@ -5,6 +5,7 @@ import Combine
 import QuireAssistant
 import QuireDocuments
 import QuireDomain
+import QuireEditor
 import UIKit
 
 @MainActor
@@ -19,6 +20,7 @@ final class EditorViewController: UIViewController {
     private let library: DocumentListViewModel
     private let documentID: UUID
     private let textView = EditorTextView()
+    private let formattingBar = FormattingBar()
     private var cancellables = Set<AnyCancellable>()
 
     init(library: DocumentListViewModel, documentID: UUID) {
@@ -36,6 +38,8 @@ final class EditorViewController: UIViewController {
         layout()
         configureNavigation()
         textView.delegate = self
+        textView.inputAccessoryView = formattingBar
+        wireFormattingBar()
         textView.text = library.body(for: documentID)
         textView.style()
         refreshStatus()
@@ -63,6 +67,19 @@ final class EditorViewController: UIViewController {
             textView.trailingAnchor.constraint(equalTo: view.readableContentGuide.trailingAnchor),
             textView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
         ])
+    }
+
+    private func wireFormattingBar() {
+        formattingBar.onFormat = { [weak self] format in
+            guard let self else { return }
+            textView.apply(MarkdownFormatter.edit(format, in: textView.text, selection: textView.selectedRange))
+            textViewDidChange(textView)
+        }
+        formattingBar.onAssistant = { [weak self] in
+            guard let self else { return }
+            delegate?.editorDidRequestAssistant(self)
+        }
+        formattingBar.onDismissKeyboard = { [weak self] in self?.textView.resignFirstResponder() }
     }
 
     private func configureNavigation() {
