@@ -11,21 +11,25 @@ final class SettingsViewModelTests: XCTestCase {
         func delete() { key = nil }
     }
 
-    private func makeSUT(keyStore: KeyStoreFake = KeyStoreFake(), onDevice: Bool = false) -> SettingsViewModel {
-        let settings = SystemAISettings(defaults: UserDefaults(suiteName: UUID().uuidString)!, keyStore: keyStore, environment: [:])
+    private func makeDefaults() throws -> UserDefaults {
+        try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
+    }
+
+    private func makeSUT(keyStore: KeyStoreFake = KeyStoreFake(), onDevice: Bool = false) throws -> SettingsViewModel {
+        let settings = SystemAISettings(defaults: try makeDefaults(), keyStore: keyStore, environment: [:])
         return SettingsViewModel(settings: settings, isOnDeviceAvailable: { onDevice })
     }
 
-    func test_init_loadsCurrentSettings() {
-        let sut = makeSUT()
+    func test_init_loadsCurrentSettings() throws {
+        let sut = try makeSUT()
 
         XCTAssertEqual(sut.engine, .automatic)
         XCTAssertEqual(sut.modelName, AIDefaults.model)
         XCTAssertFalse(sut.hasStoredKey)
     }
 
-    func test_applyEngine_persistsImmediately() {
-        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+    func test_applyEngine_persistsImmediately() throws {
+        let defaults = try makeDefaults()
         let settings = SystemAISettings(defaults: defaults, keyStore: KeyStoreFake(), environment: [:])
         let sut = SettingsViewModel(settings: settings)
 
@@ -35,9 +39,9 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertEqual(sut.engine, .demo)
     }
 
-    func test_save_storesKeyModelAndClearsDraft() {
+    func test_save_storesKeyModelAndClearsDraft() throws {
         let store = KeyStoreFake()
-        let sut = makeSUT(keyStore: store)
+        let sut = try makeSUT(keyStore: store)
         sut.apiKeyDraft = "sk-1"
         sut.modelName = "vendor/model"
 
@@ -49,8 +53,8 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertTrue(sut.hasStoredKey)
     }
 
-    func test_save_whenModelEmpty_restoresDefaultModel() {
-        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+    func test_save_whenModelEmpty_restoresDefaultModel() throws {
+        let defaults = try makeDefaults()
         let settings = SystemAISettings(defaults: defaults, keyStore: KeyStoreFake(), environment: [:])
         let sut = SettingsViewModel(settings: settings)
         sut.modelName = ""
@@ -60,20 +64,20 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertEqual(settings.model, AIDefaults.model)
     }
 
-    func test_save_whenDraftEmpty_keepsExistingKey() {
+    func test_save_whenDraftEmpty_keepsExistingKey() throws {
         let store = KeyStoreFake()
         store.key = "existing"
-        let sut = makeSUT(keyStore: store)
+        let sut = try makeSUT(keyStore: store)
 
         sut.save()
 
         XCTAssertEqual(store.key, "existing")
     }
 
-    func test_removeKey_deletesStoredKey() {
+    func test_removeKey_deletesStoredKey() throws {
         let store = KeyStoreFake()
         store.key = "existing"
-        let sut = makeSUT(keyStore: store)
+        let sut = try makeSUT(keyStore: store)
 
         sut.removeKey()
 
@@ -81,8 +85,8 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertFalse(sut.hasStoredKey)
     }
 
-    func test_onDeviceAvailable_reflectsInjectedAvailability() {
-        XCTAssertTrue(makeSUT(onDevice: true).onDeviceAvailable)
-        XCTAssertFalse(makeSUT(onDevice: false).onDeviceAvailable)
+    func test_onDeviceAvailable_reflectsInjectedAvailability() throws {
+        XCTAssertTrue(try makeSUT(onDevice: true).onDeviceAvailable)
+        XCTAssertFalse(try makeSUT(onDevice: false).onDeviceAvailable)
     }
 }

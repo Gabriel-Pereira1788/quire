@@ -3,9 +3,16 @@ import XCTest
 @testable import QuireDesignTokens
 
 final class TokensTests: XCTestCase {
-    private func components(of color: Color) -> (red: Float, green: Float, blue: Float, alpha: Float) {
+    private struct Channels {
+        let red: Float
+        let green: Float
+        let blue: Float
+        let alpha: Float
+    }
+
+    private func components(of color: Color) -> Channels {
         let resolved = color.resolve(in: EnvironmentValues())
-        return (resolved.red, resolved.green, resolved.blue, resolved.opacity)
+        return Channels(red: resolved.red, green: resolved.green, blue: resolved.blue, alpha: resolved.opacity)
     }
 
     func test_colorHex_decodesChannelsInSRGB() {

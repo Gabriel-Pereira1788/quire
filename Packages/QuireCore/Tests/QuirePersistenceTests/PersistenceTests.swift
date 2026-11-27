@@ -141,12 +141,12 @@ final class PersistenceTests: XCTestCase {
         let directory = makeDirectory()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let sut = ConversationRepository(directory: directory)
-        let a = UUID(), b = UUID()
+        let first = UUID(), second = UUID()
         let message = makeMessage("only in a")
 
-        try sut.save([message], for: a)
+        try sut.save([message], for: first)
 
-        XCTAssertEqual(try sut.load(for: a), [message])
-        XCTAssertEqual(try sut.load(for: b), [])
+        XCTAssertEqual(try sut.load(for: first), [message])
+        XCTAssertEqual(try sut.load(for: second), [])
     }
 }

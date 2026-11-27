@@ -16,7 +16,8 @@ final class OpenRouterProviderTests: XCTestCase {
 
     private func stub(status: Int, body: String) {
         URLProtocolStub.handler = { request in
-            let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+            let url = try XCTUnwrap(request.url)
+            let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil))
             return (response, Data(body.utf8))
         }
     }
