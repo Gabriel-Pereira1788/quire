@@ -1,48 +1,53 @@
-import SwiftUI
-import AppKit
-import QuireAssistant
+// One message. The author's words sit in a soft bubble; the assistant writes straight on the panel,
+// in pencil, with its intent label first and any proposal as a card.
+
 import QuireDesignTokens
 import QuireDomain
-
-// MARK: - Messages
+import SwiftUI
 
 struct MessageView: View {
-    @EnvironmentObject private var model: AppCoordinator
     let message: ChatMessage
 
     var body: some View {
-        if message.role == .user {
-            VStack(alignment: .trailing, spacing: Q.Space.s) {
-                if let quote = message.quote {
-                    Text("“\(quote)”")
-                        .font(Q.Font.proseQuote)
-                        .foregroundStyle(Q.Color.textSecondary)
-                        .lineLimit(4)
-                        .padding(.leading, Q.Space.m + 2)
-                        .overlay(alignment: .leading) { Rectangle().fill(Q.Color.accent.opacity(0.4)).frame(width: 2) }
-                }
-                Text(message.text)
-                    .font(Q.Font.body)
-                    .foregroundStyle(Q.Color.textPrimary)
-                    .padding(.horizontal, Q.Space.l)
-                    .padding(.vertical, Q.Space.m)
-                    .background(Q.Color.hover, in: RoundedRectangle(cornerRadius: Q.Radius.xl))
-                    .textSelection(.enabled)
+        if message.role == .user { author } else { assistant }
+    }
+
+    private var author: some View {
+        VStack(alignment: .trailing, spacing: Q.Space.s) {
+            if let quote = message.quote {
+                Text("“\(quote)”")
+                    .font(.system(size: 14, design: .serif).italic())
+                    .foregroundStyle(Q.Color.textSecondary)
+                    .lineLimit(4)
             }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.leading, 40)
-        } else {
-            VStack(alignment: .leading, spacing: Q.Space.m + 2) {
+            Text(message.text)
+                .font(Q.Font.body)
+                .foregroundStyle(Q.Color.textPrimary)
+                .padding(.horizontal, Q.Space.l)
+                .padding(.vertical, Q.Space.m)
+                .background(Q.Color.userBubble, in: UnevenRoundedRectangle(
+                    topLeadingRadius: 12, bottomLeadingRadius: 12, bottomTrailingRadius: 4, topTrailingRadius: 12))
+                .textSelection(.enabled)
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.leading, 40)
+    }
+
+    private var assistant: some View {
+        VStack(alignment: .leading, spacing: Q.Space.m) {
+            if let proposal = message.proposal {
+                IntentTag(kind: proposal.intent)
+                ProposalCard(proposal: proposal)
+            } else {
                 Text(Self.markdown(message.text))
                     .font(Q.Font.body)
                     .lineSpacing(3)
-                    .foregroundStyle(Q.Color.textProse)
+                    .foregroundStyle(Q.Color.pencil)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
-                if let proposal = message.proposal { ProposalCard(proposal: proposal) }
-                if message.isDemo && message.proposal == nil {
+                if message.isDemo {
                     Text("Resposta de exemplo — modo demonstração")
-                        .font(.system(size: 10.5)).foregroundStyle(Q.Color.textTertiary)
+                        .font(Q.Font.caption).foregroundStyle(Q.Color.textSecondary)
                 }
             }
         }

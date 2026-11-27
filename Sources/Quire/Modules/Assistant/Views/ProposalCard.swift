@@ -1,8 +1,9 @@
-import SwiftUI
-import AppKit
-import QuireAssistant
+// A proposal in the conversation: the suggested text in pencil, and Revisar while nothing is decided.
+
 import QuireDesignTokens
 import QuireDomain
+import QuireReview
+import SwiftUI
 
 struct ProposalCard: View {
     @EnvironmentObject private var model: AppCoordinator
@@ -10,45 +11,36 @@ struct ProposalCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Q.Space.m) {
-            HStack(spacing: Q.Space.s) {
-                IntentTag(kind: proposal.intent)
-                Text(proposal.isDemo ? "demo · local cleanup" : "no new claims")
-                    .font(.system(size: 10.5)).foregroundStyle(Q.Color.textTertiary)
-                Spacer()
-                statusBadge
-            }
             Text(proposal.revised)
-                .font(Q.Font.proseSmall)
+                .font(.system(size: 15, design: .serif))
                 .lineSpacing(3)
-                .foregroundStyle(Q.Color.textProse)
-                .lineLimit(6)
+                .foregroundStyle(Q.Color.pencil)
+                .lineLimit(8)
                 .textSelection(.enabled)
-            if proposal.status == .pending {
-                HStack(spacing: Q.Space.s) {
+            HStack(spacing: Q.Space.m) {
+                Text(footer).font(Q.Font.caption).foregroundStyle(footerColor)
+                Spacer(minLength: Q.Space.s)
+                if proposal.status == .pending {
                     Button("Revisar") { model.review(proposal) }
                         .buttonStyle(QButtonStyle(kind: .primary, small: true))
-                    Button("Copiar") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(proposal.revised, forType: .string)
-                    }
-                    .buttonStyle(QButtonStyle(kind: .secondary, small: true))
                 }
             }
         }
-        .padding(.horizontal, Q.Space.l)
-        .padding(.vertical, Q.Space.m + 2)
-        .background(Q.Color.menu.opacity(0.6), in: RoundedRectangle(cornerRadius: Q.Radius.lg))
-        .overlay(RoundedRectangle(cornerRadius: Q.Radius.lg).strokeBorder(Q.Color.borderStrong.opacity(0.8)))
+        .padding(.horizontal, Q.Space.l + 2)
+        .padding(.vertical, Q.Space.l)
+        .background(Q.Color.card, in: RoundedRectangle(cornerRadius: Q.Radius.xxl))
+        .overlay(RoundedRectangle(cornerRadius: Q.Radius.xxl).strokeBorder(Q.Color.border))
     }
 
-    @ViewBuilder private var statusBadge: some View {
+    private var footer: String {
         switch proposal.status {
-        case .applied:
-            Label("Aplicada", systemImage: "checkmark")
-                .font(.system(size: 10.5))
-                .foregroundStyle(Q.Color.accentText)
-        case .discarded: Text("Descartada").font(.system(size: 10.5)).foregroundStyle(Q.Color.textTertiary)
-        case .pending: EmptyView()
+        case .pending:
+            let swaps = WordDiff.changeCount(original: proposal.original, revised: proposal.revised)
+            return "Proposta · \(swaps) \(swaps == 1 ? "troca" : "trocas") · nada aplicado ainda"
+        case .applied: return "Proposta aplicada"
+        case .discarded: return "Proposta descartada"
         }
     }
+
+    private var footerColor: Color { proposal.status == .applied ? Q.Color.accent : Q.Color.textSecondary }
 }

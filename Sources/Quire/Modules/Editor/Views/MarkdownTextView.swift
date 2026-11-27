@@ -32,7 +32,7 @@ final class QuireTextView: NSTextView {
         super.setFrameSize(newSize)
         let side = max(Q.Space.page, (newSize.width - Q.Size.measure) / 2)
         if abs(textContainerInset.width - side) > 0.5 {
-            textContainerInset = NSSize(width: side, height: Q.Space.xxl)
+            textContainerInset = NSSize(width: side, height: Q.Space.pageTop)
         }
     }
 }
@@ -163,8 +163,8 @@ struct MarkdownTextView: NSViewRepresentable {
             rect.origin.x += tv.textContainerOrigin.x
             rect.origin.y += tv.textContainerOrigin.y
             let inScroll = tv.convert(rect, to: scroll)          // scroll view is not flipped
-            let bottomY = scroll.bounds.height - inScroll.minY
-            let anchor = CGPoint(x: max(inScroll.minX, tv.textContainerInset.width), y: bottomY)
+            let topY = scroll.bounds.height - inScroll.maxY
+            let anchor = CGPoint(x: max(inScroll.minX, tv.textContainerInset.width), y: topY)
             let text = (tv.string as NSString).substring(with: range)
             let value = EditorSelection(range: range, text: text, anchor: anchor)
             // Defer: selection can change while SwiftUI is mid-update (document switch).

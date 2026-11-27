@@ -1,18 +1,19 @@
+// Review before applying: side by side, inline, or editing your own version.
+// Nothing touches the document until Aplicar, and ⌘Z undoes it afterwards.
+
 import QuireDesignTokens
 import QuireDomain
 import QuireReview
 import SwiftUI
 
-/// Review-before-apply: original vs proposed, with word-level changes marked.
-/// Nothing touches the document until "Aplicar"; applying is one ⌘Z away.
 struct CompareSheet: View {
     @EnvironmentObject private var model: AppCoordinator
     let proposal: Proposal
-    @State private var layout: Layout = .sideBySide
-    @State private var editing = false
+    @State private var mode: Mode = .sideBySide
     @State private var revised: String
+    @FocusState private var editorFocused: Bool
 
-    enum Layout: String, CaseIterable { case sideBySide = "Side by side", inline = "Inline" }
+    enum Mode: String, CaseIterable { case sideBySide = "Lado a lado", inline = "Em linha", editing = "Editando" }
 
     init(proposal: Proposal) {
         self.proposal = proposal
@@ -24,85 +25,99 @@ struct CompareSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Hairline()
+            Hairline(color: Q.Color.border)
             content
-            Hairline()
-            details
+            Hairline(color: Q.Color.border)
             footer
         }
-        .frame(width: 960)
-        .frame(minHeight: 420)
-        .background(Q.Color.menu)
+        .frame(width: 840)
+        .background(Q.Color.paper)
+        .onExitCommand { mode == .editing ? (mode = .sideBySide) : (model.reviewing = nil) }
     }
 
     private var header: some View {
         HStack(spacing: Q.Space.l) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Revisar").font(Q.Font.title)
-                Text("Melhorar · \(model.current?.title ?? "")")
-                    .font(Q.Font.caption).foregroundStyle(Q.Color.textTertiary)
-            }
+            Text("Revisar proposta").font(.system(size: 13, weight: .semibold))
+            IntentTag(kind: proposal.intent)
             Spacer()
-            Picker("Disposição", selection: $layout) {
-                ForEach(Layout.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            Picker("Modo de comparação", selection: $mode) {
+                ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 200)
-            .disabled(editing)
+            .frame(width: 270)
         }
-        .padding(.horizontal, Q.Space.xxl)
-        .padding(.vertical, Q.Space.l + 4)
+        .padding(.horizontal, Q.Space.xxl - 4)
+        .frame(height: 52)
     }
 
     @ViewBuilder private var content: some View {
-        if editing {
-            VStack(alignment: .leading, spacing: Q.Space.m + 2) {
-                SectionLabel("Edite a proposta antes de aplicar")
-                TextEditor(text: $revised)
-                    .font(Q.Font.proseHeadline)
-                    .scrollContentBackground(.hidden)
-                    .padding(Q.Space.m)
-                    .background(Q.Color.field, in: RoundedRectangle(cornerRadius: Q.Radius.md))
-                    .overlay(RoundedRectangle(cornerRadius: Q.Radius.md).strokeBorder(Q.Color.border))
-                    .frame(minHeight: 180)
-            }
-            .padding(Q.Space.xxl)
-        } else if layout == .sideBySide {
+        switch mode {
+        case .sideBySide:
             HStack(alignment: .top, spacing: 0) {
-                column("Original", Text(attributed(keep: [.same, .removed])))
+                column("Original", marked(keep: [.same, .removed]))
                 Rectangle().fill(Q.Color.border).frame(width: Q.Size.hairline)
-                column("Proposed", Text(attributed(keep: [.same, .inserted])))
+                column("Proposta", marked(keep: [.same, .inserted]))
             }
-            .fixedSize(horizontal: false, vertical: true)
-        } else {
-            column("Changes", Text(attributed(keep: [.same, .removed, .inserted])))
+        case .inline:
+            column("Mudanças", marked(keep: [.same, .removed, .inserted]))
+        case .editing:
+            editing
         }
     }
 
-    private func column(_ label: String, _ text: Text) -> some View {
-        VStack(alignment: .leading, spacing: Q.Space.m + 2) {
-            SectionLabel(label)
+    private func column(_ label: String, _ text: AttributedString) -> some View {
+        VStack(alignment: .leading, spacing: Q.Space.m) {
+            caption(label, color: Q.Color.textSecondary)
             ScrollView {
-                text
-                    .font(Q.Font.proseHeadline)
+                Text(text)
+                    .font(.system(size: 18, design: .serif))
                     .lineSpacing(6)
                     .foregroundStyle(Q.Color.textProse)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxHeight: 360)
+            .frame(minHeight: 200, maxHeight: 360)
         }
-        .padding(.horizontal, 28)
-        .padding(.vertical, Q.Space.xl + 4)
+        .padding(.horizontal, Q.Space.xxl)
+        .padding(.vertical, Q.Space.xl)
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
-    private func attributed(keep ops: Set<WordDiff.Op>) -> AttributedString {
+    private var editing: some View {
+        VStack(alignment: .leading, spacing: Q.Space.xl) {
+            VStack(alignment: .leading, spacing: Q.Space.m) {
+                caption("Original", color: Q.Color.textSecondary)
+                Text(proposal.original)
+                    .font(.system(size: 18, design: .serif)).lineSpacing(5)
+                    .foregroundStyle(Q.Color.textSecondary)
+            }
+            VStack(alignment: .leading, spacing: Q.Space.m) {
+                caption("Sua versão, a partir da proposta", color: Q.Color.pencil)
+                TextEditor(text: $revised)
+                    .font(.system(size: 20, design: .serif))
+                    .foregroundStyle(Q.Color.pencil)
+                    .scrollContentBackground(.hidden)
+                    .focused($editorFocused)
+                    .padding(Q.Space.m)
+                    .frame(minHeight: 150)
+                    .background(Q.Color.card, in: RoundedRectangle(cornerRadius: Q.Radius.xl))
+                    .overlay(RoundedRectangle(cornerRadius: Q.Radius.xl).strokeBorder(Q.Color.accent))
+                    .onAppear { editorFocused = true }
+            }
+        }
+        .padding(Q.Space.xxl)
+    }
+
+    private func caption(_ text: String, color: Color) -> some View {
+        Text(text).font(.system(size: 11, weight: .semibold)).tracking(0.5).textCase(.uppercase).foregroundStyle(color)
+    }
+
+    private func marked(keep ops: Set<WordDiff.Op>) -> AttributedString {
         var out = AttributedString()
-        for seg in segments where ops.contains(seg.op) {
-            var part = AttributedString(seg.text)
-            switch seg.op {
+        for segment in segments where ops.contains(segment.op) {
+            var part = AttributedString(segment.text)
+            switch segment.op {
             case .same: break
             case .removed:
                 part.foregroundColor = Q.Color.removedText
@@ -118,65 +133,28 @@ struct CompareSheet: View {
         return out
     }
 
-    private var details: some View {
-        HStack(alignment: .top, spacing: Q.Space.xxl) {
-            VStack(alignment: .leading, spacing: Q.Space.s) {
-                SectionLabel("O que mudou")
-                if proposal.notes.isEmpty {
-                    Text("Ajustes de redação.").font(Q.Font.caption).foregroundStyle(Q.Color.textSecondary)
-                }
-                ForEach(proposal.notes, id: \.self) {
-                    Text($0).font(Q.Font.caption).foregroundStyle(Q.Color.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .leading, spacing: Q.Space.s) {
-                SectionLabel("Verificação de intenção")
-                IntentTag(kind: proposal.intent)
-                if proposal.isDemo {
-                    Text("Modo demonstração: produzido por limpeza local, não por um modelo.")
-                        .font(Q.Font.caption).foregroundStyle(Q.Color.notice)
-                }
-            }
-            .frame(width: 280, alignment: .leading)
-        }
-        .padding(.horizontal, Q.Space.xxl)
-        .padding(.vertical, Q.Space.l + 2)
-    }
-
-    private var undoHint: AttributedString {
-        var hint = AttributedString("Apply can be undone with ")
-        hint.foregroundColor = Q.Color.textTertiary
-        hint.font = Q.Font.caption
-        var cmd = AttributedString("⌘Z")
-        cmd.foregroundColor = Q.Color.textSecondary
-        cmd.font = Q.Font.mono
-        hint += cmd
-        return hint
-    }
-
     private var footer: some View {
-        HStack(spacing: Q.Space.m) {
-            Text(undoHint)
+        HStack(spacing: 10) {
+            Button { model.discard(proposal) } label: { labeled("Descartar", "⌘⌫") }
+                .buttonStyle(.qSecondary)
+                .keyboardShortcut(.delete, modifiers: .command)
+            Text("Só este trecho muda. ⌘Z desfaz depois.").font(Q.Font.caption).foregroundStyle(Q.Color.textSecondary)
             Spacer()
-            Button("Descartar") { model.discard(proposal) }
-                .buttonStyle(.qSecondary)
-                .keyboardShortcut(.cancelAction)
-            Button(editing ? "Show comparison" : "Edit before applying") { editing.toggle() }
-                .buttonStyle(.qSecondary)
-            Button {
-                model.apply(proposal, revised: revised)
-            } label: {
-                HStack(spacing: Q.Space.m) { Text("Aplicar"); Text("⌘↩").font(Q.Font.mono).opacity(0.7) }
+            if mode == .editing {
+                Button { mode = .sideBySide } label: { labeled("Voltar à proposta", "esc") }.buttonStyle(.qSecondary)
+            }
+            Button { model.apply(proposal, revised: revised) } label: {
+                labeled(mode == .editing ? "Aplicar sua versão" : "Aplicar", "⌘↩")
             }
             .buttonStyle(.qPrimary)
             .keyboardShortcut(.return, modifiers: .command)
             .disabled(revised.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-        .padding(.horizontal, Q.Space.xxl)
-        .padding(.vertical, Q.Space.l + 2)
-        .background(Q.Color.assistant)
-        .overlay(alignment: .top) { Hairline() }
+        .padding(.horizontal, Q.Space.xxl - 4)
+        .frame(height: 60)
+    }
+
+    private func labeled(_ title: String, _ keys: String) -> some View {
+        HStack(spacing: Q.Space.m) { Text(title); Text(keys).font(.system(size: 11)).opacity(0.7) }
     }
 }

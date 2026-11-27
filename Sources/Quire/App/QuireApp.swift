@@ -65,10 +65,10 @@ struct QuireCommands: Commands {
                 .keyboardShortcut("s")
         }
         CommandGroup(after: .sidebar) {
-            Button(model.assistantVisible ? "Hide Assistant" : "Mostrar assistente") { model.toggleAssistant() }
+            Button(model.assistantVisible ? "Ocultar assistente" : "Mostrar assistente") { model.toggleAssistant() }
                 .keyboardShortcut("0", modifiers: [.command, .option])
         }
-        CommandMenu("Assist") {
+        CommandMenu("Assistente") {
             ForEach(SelectionAction.allCases, id: \.self) { action in
                 Button(action.title) { model.perform(action) }
                     .keyboardShortcut(action.key, modifiers: .command)
@@ -79,7 +79,7 @@ struct QuireCommands: Commands {
                 if !model.assistantVisible { model.toggleAssistant() }
                 model.composerFocusRequest += 1
             }
-            .keyboardShortcut("k", modifiers: [.command, .option])
+            .keyboardShortcut("l", modifiers: .command)
             Button("Parar resposta") { model.assistant.cancel() }
                 .keyboardShortcut(".", modifiers: .command)
                 .disabled(!model.assistant.isWorking)

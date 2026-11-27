@@ -28,7 +28,7 @@ struct ContentView: View {
             CompareSheet(proposal: proposal)
                 .environmentObject(model)
         }
-        .alert("Delete document?",
+        .alert("Mover para o Lixo?",
                isPresented: Binding(get: { model.pendingDeleteID != nil }, set: { if !$0 { model.pendingDeleteID = nil } }),
                presenting: model.pendingDeleteID.flatMap { id in model.store.documents.first { $0.id == id } }) { _ in
             Button("Mover para o Lixo", role: .destructive) { model.confirmDelete() }
@@ -37,13 +37,13 @@ struct ContentView: View {
             Text("“\(doc.title)” vai para o Lixo e pode ser restaurado pelo Finder. "
                      + "A conversa com o assistente é removida.")
         }
-        .alert("Couldn’t apply the change",
+        .alert("Não foi possível aplicar a mudança",
                isPresented: Binding(get: { model.applyError != nil }, set: { if !$0 { model.applyError = nil } })) {
             Button("OK", role: .cancel) { model.applyError = nil }
         } message: {
             Text(model.applyError ?? "")
         }
-        .alert("Couldn’t open your library",
+        .alert("Não foi possível abrir sua biblioteca",
                isPresented: Binding(get: { model.store.loadError != nil }, set: { if !$0 { model.store.loadError = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -76,8 +76,8 @@ struct WelcomeView: View {
             .buttonStyle(.qPrimary)
             Hairline(color: Q.Color.borderSubtle).padding(.top, Q.Space.l)
             Grid(alignment: .leading, horizontalSpacing: Q.Space.xxl, verticalSpacing: Q.Space.m + 2) {
-                GridRow { hint("Improve selection", "⌥⌘I"); hint("Desenvolver", "⌥⌘D") }
-                GridRow { hint("Discuss selection", "⌥⌘J"); hint("Toggle assistant", "⌥⌘0") }
+                GridRow { hint("Melhorar a seleção", "⌘1"); hint("Desenvolver a seleção", "⌘2") }
+                GridRow { hint("Discutir a seleção", "⌘3"); hint("Mostrar assistente", "⌥⌘0") }
             }
         }
         .frame(maxWidth: 420, alignment: .leading)
