@@ -1,0 +1,81 @@
+# Limits and safety rules follow referencia/docs/rules/estilo-de-codigo.md.
+included:
+  - Sources
+  - Tests
+  - Packages/QuireCore/Sources
+  - Packages/QuireCore/Tests
+
+excluded:
+  - "**/.build"
+  - Quire.xcodeproj
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+
+type_body_length:
+  warning: 200
+  error: 300
+
+file_length:
+  warning: 400
+  error: 500
+
+function_body_length:
+  warning: 40
+  error: 60
+
+cyclomatic_complexity:
+  warning: 10
+  error: 15
+
+function_parameter_count:
+  warning: 5
+  error: 7
+
+line_length:
+  warning: 120
+  error: 160
+  ignores_urls: true
+  ignores_comments: true
+
+nesting:
+  type_level:
+    warning: 2
+    error: 3
+
+large_tuple:
+  warning: 2
+  error: 3
+
+identifier_name:
+  min_length:
+    warning: 2
+    error: 2
+  excluded:
+    - id
+    - x
+    - y
+
+force_unwrapping: error
+force_try: error
+force_cast: error
+implicitly_unwrapped_optional: error
+
+custom_rules:
+  no_print:
+    name: "No print"
+    regex: '\b(print|debugPrint)\('
+    message: "Use a Logger instead of print."
+    severity: error
+  empty_catch:
+    name: "Empty catch"
+    regex: 'catch\s*\{\s*\}'
+    message: "An empty catch hides failures. Handle the error or explain why it is irrelevant."
+    severity: error
+  todo_needs_issue:
+    name: "TODO needs an issue"
+    regex: '(TODO|FIXME)(?!\(#\d+\))'
+    message: "Write TODO(#123): with a link to an issue."
+    severity: warning
+    match_kinds: comment
