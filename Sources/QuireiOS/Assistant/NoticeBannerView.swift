@@ -1,8 +1,8 @@
-// Honest notice shown while replies come from demo mode instead of a model.
+// A single-line neutral notice above the conversation.
 
 import UIKit
 
-final class DemoBannerView: UIView {
+final class NoticeBannerView: UIView {
     private let label = UILabel()
 
     override init(frame: CGRect) {
@@ -11,7 +11,6 @@ final class DemoBannerView: UIView {
         label.font = Theme.Font.note
         label.textColor = Theme.Color.newIdea
         label.numberOfLines = 0
-        label.text = "Modo demonstração. A IA não lê seu texto."
         addSubviews(label)
         label.pinEdges(to: self, insets: UIEdgeInsets(top: 8, left: 16, bottom: 8, right: 16))
         isHidden = true
@@ -20,7 +19,8 @@ final class DemoBannerView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    func update(isDemo: Bool) {
-        isHidden = !isDemo
+    func update(_ notice: AssistantNotice?) {
+        label.text = notice?.text
+        isHidden = notice == nil
     }
 }

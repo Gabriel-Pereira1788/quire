@@ -1,6 +1,7 @@
 // MVVM: shows the conversation held by the shared view model and forwards intent to the delegate.
 
 import Combine
+import QuireAI
 import QuireAssistant
 import QuireDomain
 import UIKit
@@ -16,15 +17,17 @@ final class AssistantViewController: UIViewController {
     weak var delegate: AssistantViewControllerDelegate?
 
     private let assistant: AssistantViewModel
+    private let connectivity: ConnectivityMonitor
     private let tableView = UITableView(frame: .zero, style: .plain)
-    private let banner = DemoBannerView()
+    private let banner = NoticeBannerView()
     private let status = AssistantStatusView()
     private let composer = ComposerView()
     private var rendered: [ChatMessage] = []
     private var cancellables = Set<AnyCancellable>()
 
-    init(assistant: AssistantViewModel) {
+    init(assistant: AssistantViewModel, connectivity: ConnectivityMonitor) {
         self.assistant = assistant
+        self.connectivity = connectivity
         super.init(nibName: nil, bundle: nil)
         title = "Assistente"
     }
@@ -38,6 +41,7 @@ final class AssistantViewController: UIViewController {
         configureTable()
         configureNavigation()
         wireCallbacks()
+        connectivity.onChange = { [weak self] in self?.refresh() }
         layout()
         assistant.objectWillChange
             .receive(on: DispatchQueue.main)
@@ -110,7 +114,9 @@ final class AssistantViewController: UIViewController {
     }
 
     private func refresh() {
-        banner.update(isDemo: assistant.isDemo)
+        banner.update(AssistantNotice.current(isDemo: assistant.isDemo,
+                                              usesNetwork: assistant.provider is OpenRouterProvider,
+                                              isOnline: connectivity.isOnline))
         navigationItem.subtitle = subtitleText
         status.update(isWorking: assistant.isWorking, error: assistant.lastError)
         if composer.text != assistant.draft { composer.text = assistant.draft }

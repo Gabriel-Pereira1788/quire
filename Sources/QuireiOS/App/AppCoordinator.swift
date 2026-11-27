@@ -12,6 +12,7 @@ final class AppCoordinator: NSObject {
     let split = UISplitViewController(style: .doubleColumn)
     let editorNav = UINavigationController()
     weak var assistantNav: UINavigationController?
+    let connectivity = ConnectivityMonitor()
     private(set) var openID: UUID?
 
     private let libraryNav: UINavigationController

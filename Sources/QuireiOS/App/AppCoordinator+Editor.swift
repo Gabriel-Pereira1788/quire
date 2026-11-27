@@ -20,7 +20,7 @@ extension AppCoordinator {
     func showAssistant() {
         guard assistantNav == nil else { return }
         split.view.endEditing(true)
-        let controller = AssistantViewController(assistant: environment.assistant)
+        let controller = AssistantViewController(assistant: environment.assistant, connectivity: connectivity)
         controller.delegate = self
         let navigation = UINavigationController(rootViewController: controller)
         if let sheet = navigation.sheetPresentationController {
