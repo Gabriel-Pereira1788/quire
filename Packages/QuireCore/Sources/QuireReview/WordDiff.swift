@@ -1,11 +1,19 @@
 import Foundation
 
 /// Word-level diff (LCS over word and whitespace tokens) for the compare view.
-enum WordDiff {
-    enum Op: Equatable { case same, removed, inserted }
-    struct Segment: Equatable { var op: Op; var text: String }
+public enum WordDiff {
+    public enum Op: Equatable, Sendable { case same, removed, inserted }
+    public struct Segment: Equatable, Sendable {
+        public var op: Op
+        public var text: String
 
-    static func tokenize(_ s: String) -> [String] {
+        public init(op: Op, text: String) {
+            self.op = op
+            self.text = text
+        }
+    }
+
+    public static func tokenize(_ s: String) -> [String] {
         var tokens: [String] = []
         var current = ""
         var currentIsSpace: Bool?
@@ -21,7 +29,7 @@ enum WordDiff {
         return tokens
     }
 
-    static func diff(_ a: String, _ b: String) -> [Segment] {
+    public static func diff(_ a: String, _ b: String) -> [Segment] {
         let x = tokenize(a), y = tokenize(b)
         let n = x.count, m = y.count
         // LCS table (passages are short — paragraphs — so O(n·m) is fine).

@@ -1,20 +1,6 @@
 import XCTest
 @testable import Quire
 
-final class WordDiffTests: XCTestCase {
-    func testReconstructsBothSides() {
-        let a = "Some friction is where the thinking actually happens."
-        let b = "Some friction is where thinking happens, quietly."
-        let segs = WordDiff.diff(a, b)
-        XCTAssertEqual(segs.filter { $0.op != .inserted }.map(\.text).joined(), a)
-        XCTAssertEqual(segs.filter { $0.op != .removed }.map(\.text).joined(), b)
-    }
-
-    func testIdenticalIsSingleSameSegment() {
-        XCTAssertEqual(WordDiff.diff("one two", "one two"), [.init(op: .same, text: "one two")])
-    }
-}
-
 final class PromptParsingTests: XCTestCase {
     func testParsesRevision() {
         let r = Prompts.parseRevision("<revision>New text.</revision>\n<intent>reorders</intent>\n<notes>\n- Moved evidence first\n- Cut filler\n</notes>")

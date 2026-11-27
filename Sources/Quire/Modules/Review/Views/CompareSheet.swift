@@ -1,3 +1,4 @@
+import QuireReview
 import SwiftUI
 
 /// Review-before-apply: original vs proposed, with word-level changes marked.
