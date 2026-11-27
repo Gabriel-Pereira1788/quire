@@ -171,7 +171,13 @@ public final class AssistantViewModel: ObservableObject {
         lastError = nil
         task = Task { @MainActor in
             defer { self.isWorking = false }
-            do { try await work() } catch is CancellationError { } catch { self.lastError = Self.authorMessage(for: error) }
+            do {
+                try await work()
+            } catch is CancellationError {
+                return
+            } catch {
+                self.lastError = Self.authorMessage(for: error)
+            }
         }
     }
 

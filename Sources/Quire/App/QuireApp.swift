@@ -71,7 +71,7 @@ struct QuireCommands: Commands {
         CommandMenu("Assist") {
             ForEach(SelectionAction.allCases, id: \.self) { action in
                 Button(action.title) { model.perform(action) }
-                    .keyboardShortcut(action.key, modifiers: [.command, .option])
+                    .keyboardShortcut(action.key, modifiers: .command)
                     .disabled(!model.canRunSelectionAction)
             }
             Divider()
