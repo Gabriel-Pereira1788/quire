@@ -45,3 +45,34 @@ final class DiffRendererTests: XCTestCase {
         XCTAssertNil(text.attribute(.backgroundColor, at: 0, effectiveRange: nil))
     }
 }
+
+@MainActor
+final class DiffSidesTests: XCTestCase {
+    func test_renderSides_keepsEachSideReadableOnItsOwn() {
+        let sides = DiffRenderer.renderSides(original: "keep old end", revised: "keep new end")
+
+        XCTAssertEqual(sides.original.string, "keep old end")
+        XCTAssertEqual(sides.proposal.string, "keep new end")
+    }
+
+    func test_renderSides_marksRemovalsOnTheOriginalOnly() {
+        let sides = DiffRenderer.renderSides(original: "keep old", revised: "keep new")
+
+        XCTAssertNotNil(sides.original.attribute(.strikethroughStyle, at: 5, effectiveRange: nil))
+        XCTAssertNil(sides.proposal.attribute(.strikethroughStyle, at: 5, effectiveRange: nil))
+    }
+
+    func test_renderSides_marksInsertionsOnTheProposalOnly() {
+        let sides = DiffRenderer.renderSides(original: "keep old", revised: "keep new")
+
+        XCTAssertNotNil(sides.proposal.attribute(.underlineStyle, at: 5, effectiveRange: nil))
+        XCTAssertNil(sides.original.attribute(.underlineStyle, at: 5, effectiveRange: nil))
+    }
+
+    func test_renderSides_writesUnchangedProposalTextInPencil() {
+        let sides = DiffRenderer.renderSides(original: "keep old", revised: "keep new")
+
+        XCTAssertEqual(sides.proposal.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor,
+                       Theme.Color.pencil)
+    }
+}

@@ -35,7 +35,12 @@ extension AppCoordinator {
     func showCompare(_ proposal: Proposal) {
         let controller = CompareViewController(proposal: proposal)
         controller.delegate = self
-        presenter.present(UINavigationController(rootViewController: controller), animated: true)
+        let navigation = UINavigationController(rootViewController: controller)
+        if split.traitCollection.horizontalSizeClass == .regular {
+            navigation.modalPresentationStyle = .formSheet
+            navigation.preferredContentSize = CGSize(width: 820, height: 720)
+        }
+        presenter.present(navigation, animated: true)
     }
 }
 

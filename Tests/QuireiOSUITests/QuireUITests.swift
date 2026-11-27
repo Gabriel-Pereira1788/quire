@@ -74,6 +74,29 @@ final class QuireUITests: XCTestCase {
         XCTAssertEqual(text.value as? String, "hello **world**")
     }
 
+    private func openReview() {
+        createDocument()
+        let text = app.textViews["editor.text"]
+        text.typeText("it  actually works .")
+        text.press(forDuration: 1.2)
+        app.menuItems["Select All"].tap()
+        app.descendants(matching: .any)["Melhorar"].firstMatch.tap()
+        let review = app.buttons["assistant.review"].firstMatch
+        XCTAssertTrue(review.waitForExistence(timeout: 10))
+        review.tap()
+        XCTAssertTrue(app.buttons["compare.apply"].waitForExistence(timeout: 5))
+    }
+
+    func test_review_showsTwoColumnsOnlyInRegularWidth() {
+        openReview()
+
+        let isRegular = app.windows.firstMatch.horizontalSizeClass == .regular
+        _ = app.textViews["compare.text"].waitForExistence(timeout: 5)
+
+        XCTAssertEqual(app.textViews["compare.proposal"].isHittable, isRegular)
+        XCTAssertEqual(app.segmentedControls.firstMatch.exists, !isRegular)
+    }
+
     func test_improve_whenSelectingText_proposesAChangeThatCanBeApplied() {
         createDocument()
         let text = app.textViews["editor.text"]

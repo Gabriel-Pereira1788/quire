@@ -14,6 +14,25 @@ enum DiffRenderer {
         return result
     }
 
+    /// Side by side: the original keeps what leaves (struck through), the proposal what enters (underlined).
+    typealias Sides = (original: NSAttributedString, proposal: NSAttributedString)
+
+    static func renderSides(original: String, revised: String) -> Sides {
+        let left = NSMutableAttributedString()
+        let right = NSMutableAttributedString()
+        for segment in WordDiff.diff(original, revised) {
+            if segment.op != .inserted {
+                left.append(NSAttributedString(string: segment.text, attributes: attributes(for: segment.op)))
+            }
+            if segment.op != .removed {
+                var marks = attributes(for: segment.op)
+                if segment.op == .same { marks[.foregroundColor] = Theme.Color.pencil }
+                right.append(NSAttributedString(string: segment.text, attributes: marks))
+            }
+        }
+        return (left, right)
+    }
+
     static func plain(_ text: String, color: UIColor) -> NSAttributedString {
         NSAttributedString(string: text, attributes: base(color: color))
     }
