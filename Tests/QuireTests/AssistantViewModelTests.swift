@@ -1,6 +1,7 @@
 import Combine
 import QuireAI
 import QuireDomain
+import QuirePersistence
 import XCTest
 @testable import Quire
 
@@ -30,18 +31,30 @@ final class AssistantViewModelTests: XCTestCase {
         }
     }
 
+    /// In-memory conversations: view model tests never touch disk.
+    private final class ConversationStoreFake: ConversationStoring {
+        var saved: [UUID: [ChatMessage]] = [:]
+        func load(for documentID: UUID) -> [ChatMessage] { saved[documentID] ?? [] }
+        func save(_ messages: [ChatMessage], for documentID: UUID) { saved[documentID] = messages }
+    }
+
+    private let documentID = UUID()
+
     private func makeProviderSUT(configuration: Configuration = Configuration()) -> AssistantViewModel {
         AssistantViewModel(configuration: configuration,
                            makeProvider: { AIAdapterFactory(configuration: configuration).make() })
     }
 
-    private func makeSUT(provider: AIProvider? = nil) -> (sut: AssistantViewModel, url: URL) {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let url = directory.appendingPathComponent("doc.chat.json")
-        let sut = provider.map { spy in AssistantViewModel(makeProvider: { spy }) } ?? makeDemoViewModel()
-        sut.bind(to: UUID(), url: url)
-        return (sut, url)
+    private func makeSUT(provider: AIProvider? = nil,
+                         store: ConversationStoreFake = ConversationStoreFake()) -> (sut: AssistantViewModel, store: ConversationStoreFake) {
+        let sut = makeViewModel(provider: provider, store: store)
+        sut.bind(to: documentID)
+        return (sut, store)
+    }
+
+    private func makeViewModel(provider: AIProvider? = nil, store: ConversationStoreFake) -> AssistantViewModel {
+        let make: () -> AIProvider = { provider ?? DemoProvider(latency: .zero) }
+        return AssistantViewModel(configuration: Configuration(), conversations: store, makeProvider: make)
     }
 
     private func waitUntilIdle(_ sut: AssistantViewModel) async {
@@ -54,9 +67,7 @@ final class AssistantViewModelTests: XCTestCase {
     }
 
     private func makeDemoViewModel() -> AssistantViewModel {
-        let configuration = Configuration()
-        return AssistantViewModel(configuration: configuration,
-                                  makeProvider: { DemoProvider(latency: .zero) })
+        makeViewModel(store: ConversationStoreFake())
     }
 
     // MARK: Provider
@@ -94,17 +105,16 @@ final class AssistantViewModelTests: XCTestCase {
 
     // MARK: Binding and persistence
 
-    func test_bind_whenConversationFileExists_loadsMessages() throws {
-        let (first, url) = makeSUT()
+    func test_bind_whenConversationWasSaved_loadsMessages() throws {
+        let (first, store) = makeSUT()
         first.draft = "Hello"
         first.send(title: "T", body: "B")
         first.cancel()
         let saved = first.messages
 
-        let sut = AssistantViewModel()
-        sut.bind(to: UUID(), url: url)
+        let sut = makeViewModel(store: store)
+        sut.bind(to: documentID)
 
-        // Dates are compared out: ISO-8601 persistence drops sub-second precision.
         XCTAssertEqual(sut.messages.map(\.id), saved.map(\.id))
         XCTAssertEqual(sut.messages.first?.text, "Hello")
     }
@@ -114,7 +124,7 @@ final class AssistantViewModelTests: XCTestCase {
         sut.draft = "typing"
         sut.pendingQuote = "quote"
 
-        sut.bind(to: UUID(), url: nil)
+        sut.bind(to: nil)
 
         XCTAssertEqual(sut.draft, "")
         XCTAssertNil(sut.pendingQuote)
@@ -124,23 +134,23 @@ final class AssistantViewModelTests: XCTestCase {
     func test_bind_whenSameDocument_keepsState() {
         let id = UUID()
         let sut = makeDemoViewModel()
-        sut.bind(to: id, url: nil)
+        sut.bind(to: id)
         sut.draft = "typing"
 
-        sut.bind(to: id, url: nil)
+        sut.bind(to: id)
 
         XCTAssertEqual(sut.draft, "typing")
     }
 
     func test_clear_removesMessagesAndPersistsEmptyList() {
-        let (sut, url) = makeSUT()
+        let (sut, store) = makeSUT()
         sut.draft = "Hello"
         sut.send(title: "T", body: "B")
 
         sut.clear()
 
         XCTAssertEqual(sut.messages, [])
-        XCTAssertEqual(ConversationRepository().load(from: url), [])
+        XCTAssertEqual(store.saved[documentID], [])
         XCTAssertFalse(sut.isWorking)
     }
 
@@ -238,7 +248,7 @@ final class AssistantViewModelTests: XCTestCase {
     }
 
     func test_setStatus_updatesProposalAndPersists() async throws {
-        let (sut, url) = makeSUT()
+        let (sut, store) = makeSUT()
         let completed = expectation(description: "completion")
         var received: Proposal?
         sut.improve(passage: "it  actually works .", range: NSRange(location: 0, length: 20), title: "T", body: "B") {
@@ -250,7 +260,7 @@ final class AssistantViewModelTests: XCTestCase {
 
         sut.setStatus(.applied, for: id, revised: "Edited by author")
 
-        let persisted = try XCTUnwrap(ConversationRepository().load(from: url).last?.proposal)
+        let persisted = try XCTUnwrap(store.saved[documentID]?.last?.proposal)
         XCTAssertEqual(persisted.status, .applied)
         XCTAssertEqual(persisted.revised, "Edited by author")
     }

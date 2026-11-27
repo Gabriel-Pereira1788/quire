@@ -1,9 +1,10 @@
 import Foundation
 import Combine
 import QuireDomain
+import QuirePersistence
 
 /// Presentation state for the document library: selection, save status, search,
-/// debounced autosave. All file I/O is delegated to `DocumentRepository`.
+/// debounced autosave. All file I/O is delegated to a `DocumentStoring`.
 @MainActor
 final class DocumentListViewModel: ObservableObject {
     @Published private(set) var documents: [DocumentMeta] = []
@@ -11,18 +12,16 @@ final class DocumentListViewModel: ObservableObject {
     @Published private(set) var saveState: SaveState = .saved
     @Published var loadError: String?
 
-    private let repository: DocumentRepository
+    private let repository: any DocumentStoring
     private var bodies: [UUID: String] = [:]
     private var pendingSave: [UUID: Task<Void, Never>] = [:]
     private let debounce: Duration
 
-    init(directory: URL? = nil, debounce: Duration = .milliseconds(600)) {
-        self.repository = DocumentRepository(directory: directory)
+    init(documents: any DocumentStoring = DocumentRepository(), debounce: Duration = .milliseconds(600)) {
+        self.repository = documents
         self.debounce = debounce
         load()
     }
-
-    var directory: URL { repository.directory }
 
     // MARK: Queries
 
@@ -70,7 +69,7 @@ final class DocumentListViewModel: ObservableObject {
         pendingSave[id]?.cancel()
         documents.removeAll { $0.id == id }
         bodies[id] = nil
-        repository.trash(id)
+        repository.removeDocument(id)
         if selectedID == id { selectedID = documents.first?.id }
         writeIndex()
     }
@@ -102,12 +101,6 @@ final class DocumentListViewModel: ObservableObject {
             writeBody(id, bodies[id] ?? "")
         }
         writeIndex()
-    }
-
-    // MARK: Conversation files (owned by AssistantViewModel, located here)
-
-    func conversationURL(_ id: UUID) -> URL {
-        repository.conversationURL(id)
     }
 
     // MARK: Private

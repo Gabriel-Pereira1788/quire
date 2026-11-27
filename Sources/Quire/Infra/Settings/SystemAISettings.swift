@@ -1,5 +1,6 @@
 import Foundation
 import QuireAI
+import QuirePersistence
 
 /// Where the OpenRouter API key lives. The app uses the Keychain; tests use a fake.
 protocol APIKeyStoring {

@@ -2,6 +2,7 @@ import SwiftUI
 import Combine
 import QuireDesignTokens
 import QuireDomain
+import QuirePersistence
 
 /// Orchestrates the modules and the cross-module workflow:
 /// selection → AI action → proposal → review → apply (undoable).
@@ -9,8 +10,8 @@ import QuireDomain
 /// modules themselves never import each other's views or view models.
 @MainActor
 final class AppCoordinator: ObservableObject {
-    let store = DocumentListViewModel()
-    let assistant = AssistantViewModel()
+    let store: DocumentListViewModel
+    let assistant: AssistantViewModel
     let editor = EditorViewModel()
 
     @Published var assistantVisible: Bool = UserDefaults.standard.object(forKey: "ui.assistantVisible") as? Bool ?? true {
@@ -29,7 +30,10 @@ final class AppCoordinator: ObservableObject {
 
     private var bag = Set<AnyCancellable>()
 
-    init() {
+    init(documents: any DocumentStoring = DocumentRepository(),
+         conversations: any ConversationStoring = ConversationRepository()) {
+        store = DocumentListViewModel(documents: documents)
+        assistant = AssistantViewModel(conversations: conversations)
         // Forward nested module changes so views observing the coordinator refresh.
         store.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
         assistant.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
@@ -38,7 +42,7 @@ final class AppCoordinator: ObservableObject {
             .sink { [weak self] id in
                 guard let self else { return }
                 self.selection = .none
-                self.assistant.bind(to: id, url: id.map { self.store.conversationURL($0) })
+                self.assistant.bind(to: id)
             }
             .store(in: &bag)
     }

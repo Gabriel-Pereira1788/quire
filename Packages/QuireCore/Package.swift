@@ -8,6 +8,7 @@ let package = Package(
         .library(name: "QuireAI", targets: ["QuireAI"]),
         .library(name: "QuireDomain", targets: ["QuireDomain"]),
         .library(name: "QuireDesignTokens", targets: ["QuireDesignTokens"]),
+        .library(name: "QuirePersistence", targets: ["QuirePersistence"]),
         .library(name: "QuireReview", targets: ["QuireReview"])
     ],
     targets: [
@@ -17,6 +18,8 @@ let package = Package(
         .testTarget(name: "QuireDomainTests", dependencies: ["QuireDomain"]),
         .target(name: "QuireDesignTokens"),
         .testTarget(name: "QuireDesignTokensTests", dependencies: ["QuireDesignTokens"]),
+        .target(name: "QuirePersistence", dependencies: ["QuireDomain"]),
+        .testTarget(name: "QuirePersistenceTests", dependencies: ["QuirePersistence"]),
         .target(name: "QuireReview"),
         .testTarget(name: "QuireReviewTests", dependencies: ["QuireReview"])
     ]

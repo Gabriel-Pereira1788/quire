@@ -1,6 +1,7 @@
 import Foundation
 import QuireAI
 import QuireDomain
+import QuirePersistence
 
 /// Conversation state, one thread per document, persisted beside the document.
 @MainActor
@@ -12,17 +13,19 @@ final class AssistantViewModel: ObservableObject {
     @Published var lastError: String?
     @Published private(set) var provider: AIProvider
 
-    private let repository = ConversationRepository()
+    private let conversations: any ConversationStoring
     private let configuration: any AIConfiguration
     private let makeProvider: () -> AIProvider
     private var documentID: UUID?
-    private var conversationURL: URL?
     private var task: Task<Void, Never>?
 
-    init(configuration: any AIConfiguration = SystemAISettings(), makeProvider: (() -> AIProvider)? = nil) {
+    init(configuration: any AIConfiguration = SystemAISettings(),
+         conversations: any ConversationStoring = ConversationRepository(),
+         makeProvider: (() -> AIProvider)? = nil) {
         let factory = AIAdapterFactory(configuration: configuration)
         let make = makeProvider ?? { factory.make() }
         self.configuration = configuration
+        self.conversations = conversations
         self.makeProvider = make
         self.provider = make()
     }
@@ -50,15 +53,14 @@ final class AssistantViewModel: ObservableObject {
 
     // MARK: Document binding
 
-    func bind(to id: UUID?, url: URL?) {
+    func bind(to id: UUID?) {
         guard id != documentID else { return }
         cancel()
         documentID = id
-        conversationURL = url
         draft = ""
         pendingQuote = nil
         lastError = nil
-        messages = url.map(repository.load(from:)) ?? []
+        messages = id.map(conversations.load(for:)) ?? []
     }
 
     func clear() {
@@ -172,7 +174,7 @@ final class AssistantViewModel: ObservableObject {
     }
 
     private func persist() {
-        guard let url = conversationURL else { return }
-        repository.save(messages, to: url)
+        guard let documentID else { return }
+        conversations.save(messages, for: documentID)
     }
 }
