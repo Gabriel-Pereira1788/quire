@@ -1,7 +1,7 @@
 // Library dates read like speech: minutes, hours, yesterday, weekday, then a short date.
 
 import XCTest
-@testable import Quire
+@testable import QuireDomain
 
 final class RelativeDateTextTests: XCTestCase {
     private var calendar: Calendar {

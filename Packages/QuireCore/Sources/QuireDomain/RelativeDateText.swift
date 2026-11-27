@@ -2,10 +2,10 @@
 
 import Foundation
 
-enum RelativeDateText {
+public enum RelativeDateText {
     private static let locale = Locale(identifier: "pt_BR")
 
-    static func string(for date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+    public static func string(for date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
         let seconds = now.timeIntervalSince(date)
         if seconds < 60 { return "agora" }
         if seconds < 3_600 { return "há \(Int(seconds / 60)) min" }

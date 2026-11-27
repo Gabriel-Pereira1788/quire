@@ -31,4 +31,10 @@ final class WordDiffTests: XCTestCase {
     func test_tokenize_splitsWordsAndWhitespaceRuns() {
         XCTAssertEqual(WordDiff.tokenize("a  b\nc"), ["a", "  ", "b", "\n", "c"])
     }
+
+    func test_changeCount_countsRunsOfChangesNotWords() {
+        XCTAssertEqual(WordDiff.changeCount(original: "keep one two end", revised: "keep uno end"), 1)
+        XCTAssertEqual(WordDiff.changeCount(original: "a b c d", revised: "x b y d"), 2)
+        XCTAssertEqual(WordDiff.changeCount(original: "same", revised: "same"), 0)
+    }
 }

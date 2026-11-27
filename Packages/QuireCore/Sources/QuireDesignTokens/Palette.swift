@@ -39,6 +39,8 @@ public enum Palette {
     public static let error = ColorPair(light: 0x9B2C2C, dark: 0xE58A8A)
     public static let selection = ColorPair(light: 0xCFDDEB, dark: 0x2E4560)
 
+    public static let sidebar = ColorPair(light: 0xEFEDE7, dark: 0x1A1917)
+    public static let searchFill = ColorPair(light: 0xE4E1DA, dark: 0x2B2926)
     public static let fill = ColorPair(light: 0xF0EEE8, dark: 0x2B2926)
     public static let rowSelected = ColorPair(light: 0xE0DCD3, dark: 0x34312D)
     public static let fieldBorder = ColorPair(light: 0xDAD5CC, dark: 0x4A463F)

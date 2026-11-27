@@ -69,4 +69,16 @@ public enum WordDiff {
         while column < newCount { push(.inserted, new[column]); column += 1 }
         return out
     }
+
+    /// How many separate swaps a diff holds: a run of changed words counts once.
+    public static func changeCount(original: String, revised: String) -> Int {
+        var runs = 0
+        var inChange = false
+        for segment in diff(original, revised) {
+            let changed = segment.op != .same
+            if changed && !inChange { runs += 1 }
+            inChange = changed
+        }
+        return runs
+    }
 }

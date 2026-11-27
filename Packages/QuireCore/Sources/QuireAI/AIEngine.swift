@@ -9,9 +9,18 @@ public enum AIEngine: String, CaseIterable, Codable, Identifiable, Sendable {
     public var title: String {
         switch self {
         case .automatic: return "Automático"
-        case .online: return "Online (OpenRouter)"
-        case .onDevice: return "No aparelho (Apple Intelligence)"
+        case .online: return "Online com chave própria"
+        case .onDevice: return "IA no aparelho"
         case .demo: return "Modo demonstração"
+        }
+    }
+
+    public var summary: String {
+        switch self {
+        case .automatic: return "Usa sua chave quando há uma, depois a IA no aparelho e, por fim, o modo demonstração."
+        case .online: return "O trecho vai direto ao provedor da sua chave."
+        case .onDevice: return "Funciona sem internet. Respostas mais curtas."
+        case .demo: return "Respostas de exemplo. Nada sai do aparelho."
         }
     }
 }

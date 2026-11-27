@@ -32,8 +32,9 @@ public enum Q {
         public static let fill = SwiftUI.Color(Palette.fill)
         public static let userBubble = SwiftUI.Color(Palette.userBubble)
 
+        public static let sidebar = SwiftUI.Color(Palette.sidebar)
+        public static let searchFill = SwiftUI.Color(Palette.searchFill)
         public static let canvas = paper
-        public static let sidebar = surface
         public static let assistant = surface
         public static let field = card
         public static let raised = card

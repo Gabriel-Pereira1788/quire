@@ -38,14 +38,7 @@ enum DiffRenderer {
     }
 
     nonisolated static func changeCount(original: String, revised: String) -> Int {
-        var runs = 0
-        var inChange = false
-        for segment in WordDiff.diff(original, revised) {
-            let changed = segment.op != .same
-            if changed && !inChange { runs += 1 }
-            inChange = changed
-        }
-        return runs
+        WordDiff.changeCount(original: original, revised: revised)
     }
 
     private static func base(color: UIColor) -> [NSAttributedString.Key: Any] {
