@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import QuireAssistant
 import QuireDesignTokens
 import QuireEditor
 

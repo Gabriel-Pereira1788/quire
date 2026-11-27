@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import QuireAssistant
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var onTerminate: (() -> Void)?
