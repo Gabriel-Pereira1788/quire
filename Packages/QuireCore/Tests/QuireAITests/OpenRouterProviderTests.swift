@@ -85,13 +85,13 @@ final class OpenRouterProviderTests: XCTestCase {
         }
     }
 
-    func test_complete_whenContentEmpty_throwsBadResponse() async {
+    func test_complete_whenContentEmpty_throwsEmptyReply() async {
         stub(status: 200, body: #"{"choices":[{"message":{"content":""}}]}"#)
 
         do {
             _ = try await makeSUT().complete(system: "s", messages: [])
             XCTFail("expected an error")
-        } catch AIError.badResponse {
+        } catch AIError.emptyReply {
         } catch {
             XCTFail("unexpected error \(error)")
         }
@@ -104,6 +104,27 @@ final class OpenRouterProviderTests: XCTestCase {
             _ = try await makeSUT().complete(system: "s", messages: [])
             XCTFail("expected an error")
         } catch AIError.transport {
+        } catch {
+            XCTFail("unexpected error \(error)")
+        }
+    }
+
+    func test_complete_whenContentIsAListOfParts_joinsTheText() async throws {
+        stub(status: 200, body: #"{"choices":[{"message":{"content":[{"type":"text","text":"Olá "},{"type":"text","text":"mundo"}]}}]}"#)
+
+        let text = try await makeSUT().complete(system: "s", messages: [])
+
+        XCTAssertEqual(text, "Olá mundo")
+    }
+
+    func test_complete_whenErrorInsideA200_throwsHTTPWithItsMessage() async {
+        stub(status: 200, body: #"{"error":{"code":402,"message":"no credits"}}"#)
+
+        do {
+            _ = try await makeSUT().complete(system: "s", messages: [])
+            XCTFail("expected an error")
+        } catch AIError.http(let code, let message) {
+            XCTAssertEqual([String(code), message], ["402", "no credits"])
         } catch {
             XCTFail("unexpected error \(error)")
         }

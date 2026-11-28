@@ -12,6 +12,8 @@ extension AssistantViewModel {
         case .http(let code, _)? where code == 429: reason = "O provedor pediu para esperar um pouco."
         case .http(let code, _)? where code == 402: reason = "Faltam créditos na conta do provedor."
         case .http(let code, let detail)?: reason = "O provedor respondeu com erro (\(code))" + suffix(detail)
+        case .emptyReply(let why)? where why == "length": reason = "A resposta foi cortada por ser longa demais."
+        case .emptyReply?: reason = "O modelo devolveu uma resposta vazia. Tente de novo ou troque o modelo em Ajustes."
         case .badResponse?: reason = "A resposta parou no meio."
         case .transport(let detail)?: reason = "A conexão falhou" + suffix(detail)
         case nil: reason = "Algo deu errado."

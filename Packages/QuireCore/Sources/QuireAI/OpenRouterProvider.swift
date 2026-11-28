@@ -30,7 +30,7 @@ public struct OpenRouterProvider: AIProvider {
         chatMessages += messages.map { ["role": $0.role.rawValue, "content": $0.content] }
         let body: [String: Any] = [
             "model": model,
-            "max_tokens": 1500,
+            "max_tokens": 4000,
             "messages": chatMessages
         ]
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -44,10 +44,6 @@ public struct OpenRouterProvider: AIProvider {
                 .flatMap { ($0?["error"] as? [String: Any])?["message"] as? String }
             throw AIError.http(http.statusCode, message ?? String(data: data, encoding: .utf8) ?? "")
         }
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let choices = json["choices"] as? [[String: Any]],
-              let text = (choices.first?["message"] as? [String: Any])?["content"] as? String,
-              !text.isEmpty else { throw AIError.badResponse }
-        return text
+        return try OpenRouterReply.text(from: data)
     }
 }

@@ -15,6 +15,7 @@ public enum AIError: LocalizedError {
     case notConfigured
     case http(Int, String)
     case badResponse
+    case emptyReply(String)
     case transport(String)
 
     public var errorDescription: String? {
@@ -22,6 +23,7 @@ public enum AIError: LocalizedError {
         case .notConfigured: return "Nenhum provedor de IA está configurado."
         case .http(let code, let body): return "O provedor respondeu \(code). \(body.prefix(160))"
         case .badResponse: return "Não foi possível ler a resposta do provedor."
+        case .emptyReply: return "O provedor devolveu uma resposta vazia."
         case .transport(let msg): return msg
         }
     }
