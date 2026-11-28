@@ -33,11 +33,12 @@ final class AssistantErrorTests: AssistantTestCase {
         XCTAssertTrue(message(for: AIError.http(429, "")).hasPrefix("O provedor pediu para esperar"))
         XCTAssertTrue(message(for: AIError.http(503, "")).contains("(503)"))
         XCTAssertTrue(message(for: AIError.badResponse).hasPrefix("A resposta parou no meio."))
-        XCTAssertTrue(message(for: AIError.transport("offline")).hasPrefix("A conexão falhou."))
+        XCTAssertTrue(message(for: AIError.transport("offline")).hasPrefix("A conexão falhou: offline."))
     }
 
-    func test_message_doesNotLeakProviderDetails() {
-        XCTAssertFalse(message(for: AIError.http(500, "secret body from the provider")).contains("secret"))
+    func test_message_includesTheProviderReason() {
+        XCTAssertTrue(message(for: AIError.http(500, "model overloaded")).contains("model overloaded"))
+        XCTAssertTrue(message(for: AIError.http(402, "")).contains("créditos"))
     }
 
     func test_send_whenProviderFails_surfacesTheFriendlyMessageAndKeepsTheQuestion() async {
@@ -47,7 +48,7 @@ final class AssistantErrorTests: AssistantTestCase {
         sut.send(title: "T", body: "B")
         await waitUntilIdle(sut)
 
-        XCTAssertEqual(sut.lastError, "A conexão falhou. Nada foi alterado no seu texto.")
+        XCTAssertEqual(sut.lastError, "A conexão falhou: down. Nada foi alterado no seu texto.")
         XCTAssertEqual(sut.messages.map(\.role), [.user])
     }
 }

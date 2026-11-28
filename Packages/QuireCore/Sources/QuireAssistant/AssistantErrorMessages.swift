@@ -10,11 +10,17 @@ extension AssistantViewModel {
         case .notConfigured?: reason = "A IA não está configurada."
         case .http(let code, _)? where code == 401 || code == 403: reason = "O provedor recusou a chave."
         case .http(let code, _)? where code == 429: reason = "O provedor pediu para esperar um pouco."
-        case .http(let code, _)?: reason = "O provedor respondeu com erro (\(code))."
+        case .http(let code, _)? where code == 402: reason = "Faltam créditos na conta do provedor."
+        case .http(let code, let detail)?: reason = "O provedor respondeu com erro (\(code))" + suffix(detail)
         case .badResponse?: reason = "A resposta parou no meio."
-        case .transport?: reason = "A conexão falhou."
+        case .transport(let detail)?: reason = "A conexão falhou" + suffix(detail)
         case nil: reason = "Algo deu errado."
         }
         return reason + " Nada foi alterado no seu texto."
+    }
+
+    private static func suffix(_ detail: String) -> String {
+        let text = detail.trimmingCharacters(in: .whitespacesAndNewlines).prefix(140)
+        return text.isEmpty ? "." : ": \(text)" + (text.hasSuffix(".") ? "" : ".")
     }
 }
