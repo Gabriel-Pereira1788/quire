@@ -12,6 +12,7 @@
 		0A9D0F8A74F59C5E58B1C0A0 /* QuireAssistant in Frameworks */ = {isa = PBXBuildFile; productRef = 17A8E6A14330D8E83CE23DCE /* QuireAssistant */; };
 		0C0694C570E0839933781E79 /* QuireDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 1081DE1B6ACDFBC51D16C162 /* QuireDomain */; };
 		10D4EC7F806900AC07CB2994 /* SelectionAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 814CA617D8C6DFDEB9480121 /* SelectionAction.swift */; };
+		17391BD3562E036F072D2450 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DE29D942F1961295C47A0020 /* Assets.xcassets */; };
 		18AC427DEFB0A1FCBFCC4C21 /* EditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CA43D8E6DEC0E935F8C8802 /* EditorView.swift */; };
 		24DB1D64C1D971FE1100FFA3 /* QuireApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE61B66272B05B2E1445D5F1 /* QuireApp.swift */; };
 		29BB6D912C45E0D678A7E725 /* AssistantStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE278704E8B8677C0144210 /* AssistantStatusView.swift */; };
@@ -173,6 +174,7 @@
 		CFC29763755BDA5993285DB3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D18D0915B2DFE73F2679733D /* EditorTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorTextView.swift; sourceTree = "<group>"; };
 		D96435ACB983935F1D74F590 /* SelectionActionShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionActionShortcutTests.swift; sourceTree = "<group>"; };
+		DE29D942F1961295C47A0020 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E4636F5D8C4B644298CF2700 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
 		E4D203DB7AB5B45FE89C4F15 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		E5D1C8DAE81656E6C7629E6F /* MarkdownTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTextView.swift; sourceTree = "<group>"; };
@@ -494,6 +496,7 @@
 		CDA2A681C25EDCF40A20D7E2 /* QuireiOS */ = {
 			isa = PBXGroup;
 			children = (
+				DE29D942F1961295C47A0020 /* Assets.xcassets */,
 				85660D65F31F454EFB14E582 /* App */,
 				A138CEDEEB05BD75D0CAD07C /* Assistant */,
 				ACA619702D568EA2C7A0C368 /* Editor */,
@@ -579,6 +582,7 @@
 			buildConfigurationList = 84AC014847423E5290C24B35 /* Build configuration list for PBXNativeTarget "QuireiOS" */;
 			buildPhases = (
 				682783F4EBF644812F434C2E /* Sources */,
+				73ACA1A7AD001C0E530BE369 /* Resources */,
 				306D7566D2EAA84F94FFC36B /* Frameworks */,
 			);
 			buildRules = (
@@ -724,6 +728,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		73ACA1A7AD001C0E530BE369 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				17391BD3562E036F072D2450 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F4F8E73CEDCFE4D827C0D508 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;

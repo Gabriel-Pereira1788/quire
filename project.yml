@@ -106,7 +106,9 @@ targets:
       path: Sources/QuireiOS/Info.plist
       properties:
         CFBundleDisplayName: Quire
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchLogo
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
           UISceneConfigurations:
@@ -125,6 +127,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: Quire
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: com.quire.QuireiOS
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
