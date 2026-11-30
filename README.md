@@ -41,15 +41,13 @@ to pin one).
 MVVM, modular by domain — see [ARCHITECTURE.md](ARCHITECTURE.md) for the full contract.
 
 ```
-Sources/Quire/
-  Modules/        Document · Editor · Assistant · Review · Settings — each with its
-                  own Models/ (domain types), ViewModels/ (@MainActor state), Views/
-  Infra/          Persistence (Document/ConversationRepository) · AI (AIProvider
-                  protocol + OpenRouterProvider/FoundationModelsProvider/DemoProvider
-                  + AIAdapterFactory + Prompts) · Keychain
-  App/            AppCoordinator (cross-module orchestration) · QuireApp · ContentView
-  DesignSystem/   Tokens (color, type, space, radius, size, motion) · generic Components
-  Support/        TextMetrics and other utilities with no owning module
+Sources/Quire/           macOS app (SwiftUI + AppKit views)
+  App/                   AppCoordinator · QuireApp · ContentView · WindowChrome
+  Library · Editor · Assistant · Review · Settings    one folder per feature
+  Support/               generic components (buttons, banners, search field)
+Sources/QuireiOS/        iOS/iPadOS app (UIKit, View Code) — same feature folders
+Packages/QuireCore/      shared core: domain, AI providers, assistant, persistence,
+                         editor styling, diff, settings, design tokens
 ```
 
 - **Documents** live in `~/Library/Application Support/Quire/Documents/` as plain `.md` files.
@@ -60,7 +58,7 @@ Sources/Quire/
 - **Never auto-edits**: AI output becomes a `Proposal`. It is applied only from the review sheet,
   through `NSTextView.shouldChangeText/didChangeText`, so it's a single **⌘Z**. If the passage
   changed in the meantime, Quire finds it again or refuses and leaves the text alone.
-- **Prompts** (`Infra/AI/Prompts.swift`) hold the product rules: preserve intent, label new ideas,
+- **Prompts** (`Packages/QuireCore/Sources/QuireAI/Prompts.swift`) hold the product rules: preserve intent, label new ideas,
   prefer questions to rewrites.
 
 ## Shortcuts

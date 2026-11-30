@@ -96,28 +96,23 @@ Product thesis, in order of priority:
 Full contract lives in [ARCHITECTURE.md](ARCHITECTURE.md); summary:
 
 ```
-Sources/Quire/
-  Modules/{Document,Editor,Assistant,Review,Settings}/
-    Models/        domain types, no I/O (DocumentMeta, Proposal, ChatMessage, ...)
-    ViewModels/     @MainActor ObservableObject, presentation state only
-    Views/          SwiftUI (+ one AppKit bridge: MarkdownTextView)
-    Support/        pure algorithms with no state (MarkdownStyler, WordDiff)
-  Infra/
-    Persistence/    DocumentRepository, ConversationRepository — all disk I/O
-    AI/             AIProvider protocol + OpenRouterProvider / FoundationModelsProvider
-                    / DemoProvider adapters + AIAdapterFactory + Prompts
-    Keychain/       Security.framework wrapper
-  App/              AppCoordinator (the only type that knows >1 module) + QuireApp/ContentView
-  DesignSystem/      Q.Color/Font/Space/Radius/Size/Motion tokens + generic components
-  Support/          TextMetrics and other no-owner utilities
+Sources/Quire/                 macOS app: SwiftUI + AppKit views only
+  App/                         AppCoordinator (the only type that knows >1 feature), QuireApp, ContentView, WindowChrome
+  Library/ Editor/ Assistant/  one folder per feature, same names as Sources/QuireiOS/
+  Review/ Settings/
+  Support/                     Q-styled components shared by the features
+Packages/QuireCore/            everything that is not a view, shared with iOS:
+  QuireDomain  QuireAI  QuireAssistant  QuireDocuments  QuireEditor
+  QuireReview  QuirePersistence  QuireSettings  QuireDesignTokens  ...
 ```
 
-Hard rules (enforced by review, not by the compiler — single Xcode target):
-- A module never imports another module's Views/ViewModels; cross-module flow goes
+Hard rules:
+- Package module dependencies are checked by the compiler; the apps hold views only.
+- A feature folder never reaches into another feature's views; cross-feature flow goes
   through `AppCoordinator` only.
-- ViewModels never touch disk/network/Keychain directly — that's `Infra/`'s job.
-- `DesignSystem` is domain-blind (tokens + generic components only); anything styled
-  around a specific domain concept (e.g. `IntentTag`) lives in its owning module.
+- View models never touch disk/network/Keychain directly — repositories in `QuirePersistence` do.
+- `Support/` is domain-blind (generic components only); anything styled around a specific
+  domain concept (e.g. `IntentTag`) lives in its owning feature folder.
 
 ## 4. AI engine abstraction
 
