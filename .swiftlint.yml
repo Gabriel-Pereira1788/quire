@@ -1,4 +1,4 @@
-# Limits and safety rules follow referencia/docs/rules/estilo-de-codigo.md.
+# Limits and safety rules: files stay under 200 lines, no force unwraps, no silent failures.
 included:
   - Sources
   - Tests
