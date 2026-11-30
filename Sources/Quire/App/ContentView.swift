@@ -5,16 +5,9 @@ struct ContentView: View {
     @EnvironmentObject private var model: AppCoordinator
 
     var body: some View {
-        HStack(spacing: 0) {
-            if model.sidebarVisible {
-                LibrarySidebar().frame(width: Q.Size.sidebarIdeal)
-                divider
-            }
-            MainColumn().frame(maxWidth: .infinity)
-            if model.assistantVisible {
-                divider
-                AssistantPanel().frame(width: Q.Size.assistantIdeal)
-            }
+        GeometryReader { window in
+            let sidebar = model.sidebarVisible ? Q.Size.sidebarIdeal : 0
+            columns(assistantRoom: window.size.width - sidebar - Q.Size.mainMin)
         }
         .ignoresSafeArea()
         .background(Q.Color.canvas)
@@ -51,6 +44,20 @@ struct ContentView: View {
 }
 
 extension ContentView {
+    private func columns(assistantRoom: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            if model.sidebarVisible {
+                LibrarySidebar().frame(width: Q.Size.sidebarIdeal)
+                divider
+            }
+            MainColumn().frame(maxWidth: .infinity)
+            if model.assistantVisible {
+                AssistantResizeHandle(room: assistantRoom)
+                AssistantPanel().frame(width: min(model.assistantWidth, max(Q.Size.assistantMin, assistantRoom)))
+            }
+        }
+    }
+
     private var divider: some View {
         Rectangle().fill(Q.Color.border).frame(width: Q.Size.hairline)
     }

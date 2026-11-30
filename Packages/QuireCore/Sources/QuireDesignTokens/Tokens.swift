@@ -105,7 +105,9 @@ public enum Q {
         public static let sidebarMax: CGFloat = 320
         public static let assistantMin: CGFloat = 300
         public static let assistantIdeal: CGFloat = 340
-        public static let assistantMax: CGFloat = 440
+        public static let assistantWide: CGFloat = 560
+        public static let assistantMax: CGFloat = 720
+        public static let mainMin: CGFloat = 380
         public static let measure: CGFloat = 640
         public static let hairline: CGFloat = 1
     }

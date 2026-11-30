@@ -23,6 +23,7 @@ final class AppCoordinator: ObservableObject {
     @Published var sidebarVisible: Bool = UserDefaults.standard.object(forKey: "ui.sidebarVisible") as? Bool ?? true {
         didSet { UserDefaults.standard.set(sidebarVisible, forKey: "ui.sidebarVisible") }
     }
+    @Published private(set) var assistantWidth: CGFloat = AppCoordinator.storedAssistantWidth
     @Published var selection: EditorSelection = .none
     @Published var reviewing: Proposal?
     @Published var applyError: String?
@@ -81,6 +82,24 @@ final class AppCoordinator: ObservableObject {
 
     func toggleSidebar() {
         withAnimation(Q.Motion.panel) { sidebarVisible.toggle() }
+    }
+
+    private static var storedAssistantWidth: CGFloat {
+        let stored = UserDefaults.standard.object(forKey: "ui.assistantWidth") as? Double
+        return min(max(stored.map { CGFloat($0) } ?? Q.Size.assistantIdeal, Q.Size.assistantMin), Q.Size.assistantMax)
+    }
+
+    var assistantExpanded: Bool { assistantWidth >= Q.Size.assistantWide }
+
+    func setAssistantWidth(_ width: CGFloat) {
+        assistantWidth = min(max(width, Q.Size.assistantMin), Q.Size.assistantMax)
+        UserDefaults.standard.set(Double(assistantWidth), forKey: "ui.assistantWidth")
+    }
+
+    func toggleAssistantExpanded() {
+        withAnimation(Q.Motion.panel) {
+            setAssistantWidth(assistantExpanded ? Q.Size.assistantIdeal : Q.Size.assistantWide)
+        }
     }
 
     func toggleAssistant() {

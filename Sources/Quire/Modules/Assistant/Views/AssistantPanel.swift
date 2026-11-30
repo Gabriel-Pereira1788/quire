@@ -8,7 +8,7 @@ import SwiftUI
 
 struct AssistantPanel: View {
     @EnvironmentObject private var model: AppCoordinator
-    @FocusState private var composerFocused: Bool
+    @State private var composerFocused = false
 
     private var assistant: AssistantViewModel { model.assistant }
 
@@ -21,7 +21,6 @@ struct AssistantPanel: View {
             composer
         }
         .background(Q.Color.assistant)
-        .onChange(of: model.composerFocusRequest) { composerFocused = true }
     }
 
     private var header: some View {
@@ -31,6 +30,11 @@ struct AssistantPanel: View {
                 Text(subtitle).font(.system(size: 11)).foregroundStyle(Q.Color.textSecondary)
             }
             Spacer()
+            QIconButton(systemImage: model.assistantExpanded ? "arrow.down.right.and.arrow.up.left"
+                                                            : "arrow.up.left.and.arrow.down.right",
+                        label: model.assistantExpanded ? "Reduzir painel" : "Expandir painel") {
+                model.toggleAssistantExpanded()
+            }
             Button("Limpar") { assistant.clear() }
                 .buttonStyle(.plain)
                 .font(.system(size: 12, weight: .medium))
@@ -80,8 +84,8 @@ struct AssistantPanel: View {
             if assistant.isDemo {
                 QBanner(tone: .notice, title: "Modo demonstração.", message: "A IA não lê seu texto.")
             }
-            Text("Pergunte sobre o texto ou selecione um trecho. Eu não altero nada: "
-                 + "o que eu sugerir vira uma proposta para você revisar.")
+            Text("Pergunte sobre o texto ou selecione um trecho. Se eu escrever algo no documento, "
+                 + "aparece como uma mudança para você aceitar ou descartar.")
                 .font(Q.Font.body).lineSpacing(3).foregroundStyle(Q.Color.pencil)
                 .fixedSize(horizontal: false, vertical: true)
             SuggestionList(items: ["Encontre contradições", "Qual é meu argumento principal?",
@@ -105,29 +109,27 @@ struct AssistantPanel: View {
     private var composer: some View {
         VStack(alignment: .leading, spacing: Q.Space.m) {
             if let quote = assistant.pendingQuote { quoteRow(quote) }
-            HStack(alignment: .center, spacing: Q.Space.m) {
-                TextField("Pergunte sobre o documento",
-                          text: Binding(get: { assistant.draft }, set: { assistant.draft = $0 }),
-                          axis: .vertical)
-                    .textFieldStyle(.plain)
-                    .font(Q.Font.body)
-                    .lineLimit(1...6)
-                    .focused($composerFocused)
-                    .onKeyPress(.return, phases: .down) { press in
-                        if press.modifiers.contains(.shift) { return .ignored }
-                        model.sendDraft(); return .handled
+            HStack(alignment: .bottom, spacing: Q.Space.m) {
+                ComposerField(text: Binding(get: { assistant.draft }, set: { assistant.draft = $0 }),
+                              isFocused: $composerFocused, focusRequest: model.composerFocusRequest,
+                              onSubmit: { model.sendDraft() }, onEscape: { model.editor.focus() })
+                    .overlay(alignment: .topLeading) {
+                        if assistant.draft.isEmpty {
+                            Text("Pergunte sobre o documento").font(Q.Font.body)
+                                .foregroundStyle(Q.Color.textSecondary).allowsHitTesting(false)
+                        }
                     }
-                    .onKeyPress(.escape) { model.editor.focus(); return .handled }
-                    .accessibilityLabel("Mensagem para o assistente")
                 ShortcutHint(keys: "↩")
             }
             .padding(.horizontal, 10)
+            .padding(.vertical, 8)
             .frame(minHeight: 34)
             .background(Q.Color.card, in: RoundedRectangle(cornerRadius: Q.Radius.lg))
             .overlay(RoundedRectangle(cornerRadius: Q.Radius.lg)
                 .strokeBorder(composerFocused ? Q.Color.accent : Q.Color.borderStrong))
             .overlay(focusRing)
-            Text("⌘L foca aqui · esc volta ao texto").font(.system(size: 11)).foregroundStyle(Q.Color.textSecondary)
+            Text("⇧↩ nova linha · ⌘L foca aqui · esc volta ao texto")
+                .font(.system(size: 11)).foregroundStyle(Q.Color.textSecondary)
         }
         .padding(.horizontal, Q.Space.xl)
         .padding(.top, Q.Space.l)
