@@ -29,7 +29,16 @@ public struct Proposal: Codable, Identifiable, Equatable, Sendable {
     }
 
     public var range: NSRange { NSRange(location: location, length: length) }
-    public var intent: IntentKind { intentRaw == "reorders" ? .reorders : .improves }
+    public var intent: IntentKind {
+        switch intentRaw {
+        case "reorders": return .reorders
+        case "newIdea": return .newIdea
+        default: return .improves
+        }
+    }
+
+    /// The assistant wrote this into the document, as opposed to improving a passage the author selected.
+    public var isEdit: Bool { action == "edit" }
 }
 
 /// How a proposal relates to the author's original idea — drives the colored tag in review UI.

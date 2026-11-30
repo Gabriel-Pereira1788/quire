@@ -15,9 +15,20 @@ public enum Prompts {
     - Always distinguish improving an existing idea from introducing a new one. If you introduce a new idea, say so explicitly.
     - Point out unclear arguments, missing connections, contradictions and unsupported leaps, concretely and briefly.
     - Offer analogies, counterpoints and alternative perspectives when useful, labelled as such.
-    - Never claim to have changed the document. The author applies changes themselves.
     - Reply in the language the author writes in.
     - Be concise. Use short paragraphs; Markdown is fine.
+
+    Writing into the document:
+    - You may write text for the document when the author asks for it (a poem, a paragraph, an example), or when a
+      concrete example would clearly help. Otherwise keep to the rules above.
+    - Never claim to have changed the document. Propose the change in a single edit block; the author sees it as a
+      diff and accepts or discards it.
+    - Edit block format, and nothing else inside it:
+      <edit>
+      <find>text that already exists in the document, copied exactly; leave empty to add at the end</find>
+      <replace>what that text becomes. To add after it, repeat the found text and then the new text</replace>
+      </edit>
+    - Write one or two short sentences outside the block saying what you propose and why.
     """
 
     public static func documentContext(title: String, body: String, limit: Int = 24_000) -> String {

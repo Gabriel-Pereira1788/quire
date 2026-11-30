@@ -1,6 +1,7 @@
 // A proposal in the conversation: the suggested text in pencil, and Revisar while it is still pending.
 
 import QuireDomain
+import QuireReview
 import UIKit
 
 final class ProposalCardView: UIView {
@@ -36,9 +37,34 @@ final class ProposalCardView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
+    private static func codeDiff(_ proposal: Proposal) -> NSAttributedString {
+        let out = NSMutableAttributedString()
+        let font = UIFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        for line in LineDiff.visible(LineDiff.diff(proposal.original, proposal.revised)) {
+            let mark = line.op == .inserted ? "+ " : (line.op == .removed ? "− " : "  ")
+            let (color, fill) = Self.diffColors(line.op)
+            out.append(NSAttributedString(string: mark + line.text + "\n", attributes: [
+                .font: font, .foregroundColor: color, .backgroundColor: fill]))
+        }
+        return out
+    }
+
+    private static func diffColors(_ op: WordDiff.Op) -> (UIColor, UIColor) {
+        switch op {
+        case .inserted: return (Theme.Color.inserted, Theme.Color.insertedFill)
+        case .removed: return (Theme.Color.removed, Theme.Color.removedFill)
+        case .same: return (Theme.Color.ink2, .clear)
+        }
+    }
+
     func configure(_ proposal: Proposal, onReview: @escaping () -> Void) {
         self.onReview = onReview
-        textLabel.text = proposal.revised
+        if proposal.isEdit {
+            textLabel.attributedText = Self.codeDiff(proposal)
+        } else {
+            textLabel.attributedText = nil
+            textLabel.text = proposal.revised
+        }
         reviewButton.isHidden = proposal.status != .pending
         switch proposal.status {
         case .pending:

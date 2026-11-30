@@ -95,7 +95,7 @@ public final class AssistantViewModel: ObservableObject {
             let history = self.history(upToLast: 12)
             let prompt = Prompts.chat(question: question, quote: quote, title: title, body: body)
             let reply = try await self.provider.complete(system: Prompts.system, messages: history + [AIMessage(role: .user, content: prompt)])
-            self.append(ChatMessage(id: UUID(), role: .assistant, text: reply, isDemo: self.provider.isDemo))
+            self.appendReply(reply, body: body)
         }
     }
 
@@ -164,7 +164,7 @@ public final class AssistantViewModel: ObservableObject {
         }
     }
 
-    private func append(_ message: ChatMessage) {
+    func append(_ message: ChatMessage) {
         messages.append(message)
         persist()
     }

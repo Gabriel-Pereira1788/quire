@@ -11,16 +11,25 @@ struct ProposalCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Q.Space.m) {
-            Text(proposal.revised)
-                .font(.system(size: 15, design: .serif))
-                .lineSpacing(3)
-                .foregroundStyle(Q.Color.pencil)
-                .lineLimit(8)
-                .textSelection(.enabled)
+            if proposal.isEdit {
+                CodeDiffView(original: proposal.original, revised: proposal.revised)
+            } else {
+                Text(proposal.revised)
+                    .font(.system(size: 15, design: .serif))
+                    .lineSpacing(3)
+                    .foregroundStyle(Q.Color.pencil)
+                    .lineLimit(8)
+                    .textSelection(.enabled)
+            }
             HStack(spacing: Q.Space.m) {
                 Text(footer).font(Q.Font.caption).foregroundStyle(footerColor)
                 Spacer(minLength: Q.Space.s)
-                if proposal.status == .pending {
+                if proposal.status == .pending && proposal.isEdit {
+                    Button("Descartar") { model.discard(proposal) }
+                        .buttonStyle(QButtonStyle(kind: .ghost, small: true))
+                    Button("Aceitar") { model.apply(proposal, revised: proposal.revised) }
+                        .buttonStyle(QButtonStyle(kind: .primary, small: true))
+                } else if proposal.status == .pending {
                     Button("Revisar") { model.review(proposal) }
                         .buttonStyle(QButtonStyle(kind: .primary, small: true))
                 }
@@ -35,6 +44,7 @@ struct ProposalCard: View {
     private var footer: String {
         switch proposal.status {
         case .pending:
+            if proposal.isEdit { return "Nada escrito ainda" }
             let swaps = WordDiff.changeCount(original: proposal.original, revised: proposal.revised)
             return "Proposta · \(swaps) \(swaps == 1 ? "troca" : "trocas") · nada aplicado ainda"
         case .applied: return "Proposta aplicada"
