@@ -1,0 +1,82 @@
+# Lanes for the Quire repo. `ci` is what every pull request runs; `beta` ships iOS to TestFlight.
+#
+#   bundle exec fastlane lint | verify_project | core | mac | ios | ci | beta
+
+default_platform(:ios)
+
+IOS_SIMULATOR = ENV.fetch("QUIRE_IOS_SIMULATOR", "iPhone 17")
+RESULTS = File.expand_path("../build/test-results", __dir__)
+
+def run_scan(scheme:, destination:, name:)
+  run_tests(
+    project: "Quire.xcodeproj",
+    scheme: scheme,
+    destination: destination,
+    output_directory: File.join(RESULTS, name),
+    output_types: "junit",
+    clean: false,
+    skip_build: false,
+    xcargs: "-skipPackagePluginValidation"
+  )
+end
+
+desc "SwiftLint: errors fail the lane, the baseline covers old warnings"
+lane :lint do
+  sh("cd .. && swiftlint lint --quiet", log: true)
+end
+
+desc "Regenerate the Xcode project from project.yml and fail if the committed project.pbxproj is stale"
+lane :verify_project do
+  sh("cd .. && xcodegen generate --quiet")
+  # Schemes are left out on purpose: Xcode rewrites them whenever the project is open.
+  sh("cd .. && git diff --exit-code -- Quire.xcodeproj/project.pbxproj", log: true) do |status, _|
+    UI.user_error!("project.pbxproj is out of date. Run `xcodegen generate` and commit it.") unless status.success?
+  end
+  sh("cd .. && git checkout -- Quire.xcodeproj/xcshareddata 2>/dev/null || true")
+end
+
+desc "Unit tests of the shared Swift package"
+lane :core do
+  sh("cd ../Packages/QuireCore && swift test --parallel", log: true)
+end
+
+desc "macOS app tests"
+lane :mac do
+  run_scan(scheme: "Quire", destination: "platform=macOS", name: "mac")
+end
+
+desc "iOS and iPadOS app tests on a simulator (QUIRE_IOS_SIMULATOR overrides the device)"
+lane :ios do
+  run_scan(scheme: "QuireiOS", destination: "platform=iOS Simulator,name=#{IOS_SIMULATOR}", name: "ios")
+end
+
+desc "Everything a pull request must pass"
+lane :ci do
+  lint
+  verify_project
+  core
+  mac
+  ios
+end
+
+desc "Build the iOS app and upload it to TestFlight (needs QUIRE_TEAM_ID and an App Store Connect API key)"
+lane :beta do
+  %w[QUIRE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_CONTENT].each do |key|
+    UI.user_error!("Missing #{key}. See docs/adr/0002-ci-cd.md.") if ENV[key].to_s.empty?
+  end
+  api_key = app_store_connect_api_key(
+    key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key_content: ENV["ASC_KEY_CONTENT"]
+  )
+  increment_build_number(
+    xcodeproj: "Quire.xcodeproj",
+    build_number: ENV.fetch("QUIRE_BUILD_NUMBER") { latest_testflight_build_number(api_key: api_key) + 1 }
+  )
+  build_app(
+    project: "Quire.xcodeproj",
+    scheme: "QuireiOS",
+    export_method: "app-store",
+    output_directory: "build",
+    xcargs: "DEVELOPMENT_TEAM=#{ENV['QUIRE_TEAM_ID']} -allowProvisioningUpdates"
+  )
+  upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+end

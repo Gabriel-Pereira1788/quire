@@ -1,0 +1,27 @@
+# Manual: builds the iOS app and uploads it to TestFlight. Needs the four secrets below.
+name: Beta
+
+on:
+  workflow_dispatch:
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - run: brew install xcodegen
+      - run: bundle exec fastlane beta
+        env:
+          QUIRE_TEAM_ID: ${{ secrets.QUIRE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          QUIRE_BUILD_NUMBER: ${{ github.run_number }}

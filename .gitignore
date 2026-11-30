@@ -13,3 +13,10 @@ DerivedData/
 # SwiftPM
 .build/
 .swiftpm/
+
+# Fastlane / Bundler
+.bundle/
+vendor/
+build/
+fastlane/report.xml
+fastlane/test_output/

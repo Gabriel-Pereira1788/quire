@@ -1,0 +1,3 @@
+# Signing identity comes from the environment so no team or account id lives in the repo.
+app_identifier("com.quire.QuireiOS")
+team_id(ENV["QUIRE_TEAM_ID"]) if ENV["QUIRE_TEAM_ID"]

@@ -91,3 +91,15 @@ AI actions are also in the editor's right-click menu and in the floating bar tha
   with long documents.
 - Responses aren't streamed: replies appear whole, behind a thinking indicator with a Stop button.
 - There's no version history beyond undo. The review sheet's note about it is the design's intent.
+
+## Build and test
+
+```
+bundle install
+bundle exec fastlane ci      # lint, project check, package, Mac and iOS tests
+bundle exec fastlane mac     # one at a time: lint | verify_project | core | mac | ios
+bundle exec fastlane beta    # iOS to TestFlight (needs a developer account, see docs/adr/0002-ci-cd.md)
+```
+
+Requires Xcode, XcodeGen and SwiftLint (`brew install xcodegen swiftlint`).
+

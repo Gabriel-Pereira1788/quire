@@ -1,0 +1,26 @@
+# Same pipeline as .github/workflows, for a GitLab runner tagged `macos` with Xcode, Ruby and Homebrew.
+stages: [test, deploy]
+
+default:
+  tags: [macos]
+  before_script:
+    - bundle config set --local path vendor/bundle
+    - bundle install --jobs 4
+    - brew install xcodegen swiftlint || true
+
+test:
+  stage: test
+  script: bundle exec fastlane ci
+  artifacts:
+    when: always
+    paths: [build/test-results]
+    reports:
+      junit: build/test-results/*/report.junit
+
+testflight:
+  stage: deploy
+  script: bundle exec fastlane beta
+  when: manual
+  only: [main]
+  variables:
+    QUIRE_BUILD_NUMBER: $CI_PIPELINE_IID
