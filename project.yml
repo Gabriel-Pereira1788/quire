@@ -1,4 +1,7 @@
 name: Quire
+attributes:
+  LastUpgradeCheck: "1430"
+
 options:
   createIntermediateGroups: true
   deploymentTarget:
