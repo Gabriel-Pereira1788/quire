@@ -76,7 +76,15 @@ lane :beta do
     scheme: "QuireiOS",
     export_method: "app-store",
     output_directory: "build",
-    xcargs: "DEVELOPMENT_TEAM=#{ENV['QUIRE_TEAM_ID']} -allowProvisioningUpdates"
+    xcargs: "DEVELOPMENT_TEAM=#{ENV['QUIRE_TEAM_ID']} -allowProvisioningUpdates#{signing_arguments}"
   )
   upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+end
+
+# On a CI runner nobody is signed in to Xcode, so signing uses the API key instead.
+def signing_arguments
+  return "" unless ENV["CI"]
+  path = File.join(Dir.mktmpdir, "AuthKey_#{ENV['ASC_KEY_ID']}.p8")
+  File.write(path, ENV["ASC_KEY_CONTENT"])
+  " -authenticationKeyPath #{path} -authenticationKeyID #{ENV['ASC_KEY_ID']} -authenticationKeyIssuerID #{ENV['ASC_ISSUER_ID']}"
 end
