@@ -4,7 +4,7 @@ import QuireDomain
 import XCTest
 @testable import QuireDocuments
 
-final class DocumentStoreFake: DocumentStoring {
+final class DocumentStoreFake: DocumentStoring, @unchecked Sendable {
     var index: [DocumentMeta] = []
     var bodies: [UUID: String] = [:]
     var removed: [UUID] = []
@@ -27,6 +27,10 @@ final class DocumentStoreFake: DocumentStoring {
     }
 
     func removeDocument(_ id: UUID) { removed.append(id) }
+
+    var folders: [Folder] = []
+    func loadFolders() throws -> [Folder] { folders }
+    func saveFolders(_ newFolders: [Folder]) throws { folders = newFolders }
 }
 
 @MainActor
@@ -108,6 +112,18 @@ final class DocumentListViewModelTests: XCTestCase {
         XCTAssertEqual(sut.filtered(by: "  ").count, 2)
     }
 
+    func test_filtered_whenIndexIsStale_stillFindsTheCurrentBody() {
+        // Regression: create() seeds the index with "", and the background reindex
+        // triggered by updateBody is async — filtered(by:) must not trust a stale (or
+        // not-yet-caught-up) index entry over the real, current body.
+        let (sut, _) = makeSUT()
+        let doc = sut.create(title: "Untitled")
+
+        sut.updateBody(doc.id, "buy MILK") // index write enqueued, deliberately not awaited
+
+        XCTAssertEqual(sut.filtered(by: "milk").map(\.id), [doc.id])
+    }
+
     func test_init_whenIndexUnreadable_reportsLoadError() {
         let store = DocumentStoreFake()
         store.indexError = StorageError.unreadable("denied")
@@ -128,5 +144,102 @@ final class DocumentListViewModelTests: XCTestCase {
 
         XCTAssertEqual(sut.documents.map(\.title), ["Recent", "Old"])
         XCTAssertEqual(sut.selectedID, recent.id)
+    }
+
+    func test_warmSearchIndex_populatesInParallelAndFiltersFindBodyOnlyMatches() {
+        let store = DocumentStoreFake()
+        let ids = (0..<20).map { _ in
+            DocumentMeta(id: UUID(), title: "Untitled", created: .now, modified: .now, snippet: "")
+        }
+        store.index = ids
+        for meta in ids { store.bodies[meta.id] = "nothing interesting" }
+        let needle = ids[7]
+        store.bodies[needle.id] = "the secret ingredient is nutmeg"
+
+        let (sut, _) = makeSUT(store: store)
+        let warmed = expectation(description: "search index warmed")
+        sut.warmSearchIndex { warmed.fulfill() }
+        wait(for: [warmed], timeout: 2)
+
+        XCTAssertEqual(sut.searchIndex.count, ids.count)
+        XCTAssertEqual(sut.filtered(by: "nutmeg").map(\.id), [needle.id])
+    }
+
+    func test_updateBody_reindexesInBackgroundSoFilteredFindsTheNewText() {
+        let (sut, _) = makeSUT()
+        let doc = sut.create(title: "Untitled")
+
+        sut.updateBody(doc.id, "a reference to xylophone practice")
+        sut.waitForPendingIndexing()
+
+        XCTAssertEqual(sut.filtered(by: "xylophone").map(\.id), [doc.id])
+    }
+
+    func test_delete_removesTheDocumentFromTheSearchIndex() {
+        let (sut, _) = makeSUT()
+        let doc = sut.create(title: "Untitled")
+        sut.updateBody(doc.id, "marmalade")
+        sut.waitForPendingIndexing() // confirms it really was indexed, not matched by fallback
+        XCTAssertEqual(sut.searchIndex.text(for: doc.id), "marmalade")
+
+        sut.delete(doc.id)
+        sut.waitForPendingIndexing()
+
+        XCTAssertNil(sut.searchIndex.text(for: doc.id))
+    }
+
+    func test_createFolder_addsItAndPersists() {
+        let (sut, store) = makeSUT()
+
+        let folder = sut.createFolder(name: "Poemas")
+
+        XCTAssertEqual(sut.folders.map(\.name), ["Poemas"])
+        XCTAssertEqual(store.folders.map(\.id), [folder.id])
+    }
+
+    func test_renameFolder_updatesNameAndPersists() {
+        let (sut, store) = makeSUT()
+        let folder = sut.createFolder(name: "Poemas")
+
+        sut.renameFolder(folder.id, to: "Ensaios")
+
+        XCTAssertEqual(sut.folders.first?.name, "Ensaios")
+        XCTAssertEqual(store.folders.first?.name, "Ensaios")
+    }
+
+    func test_move_setsFolderIDAndPersistsIndex() {
+        let (sut, store) = makeSUT()
+        let doc = sut.create(title: "Draft")
+        let folder = sut.createFolder(name: "Poemas")
+
+        sut.move(doc.id, to: folder.id)
+
+        XCTAssertEqual(sut.documents.first?.folderID, folder.id)
+        XCTAssertEqual(store.index.first?.folderID, folder.id)
+    }
+
+    func test_move_withNilFolderID_movesDocumentBackToRoot() {
+        let (sut, _) = makeSUT()
+        let doc = sut.create(title: "Draft")
+        let folder = sut.createFolder(name: "Poemas")
+        sut.move(doc.id, to: folder.id)
+
+        sut.move(doc.id, to: nil)
+
+        XCTAssertNil(sut.documents.first?.folderID)
+    }
+
+    func test_deleteFolder_neverDeletesItsDocuments_movesThemToRoot() {
+        let (sut, store) = makeSUT()
+        let doc = sut.create(title: "Draft")
+        let folder = sut.createFolder(name: "Poemas")
+        sut.move(doc.id, to: folder.id)
+
+        sut.deleteFolder(folder.id)
+
+        XCTAssertTrue(sut.folders.isEmpty)
+        XCTAssertEqual(sut.documents.map(\.id), [doc.id])
+        XCTAssertNil(sut.documents.first?.folderID)
+        XCTAssertTrue(store.removed.isEmpty, "deleteFolder must never remove a document")
     }
 }

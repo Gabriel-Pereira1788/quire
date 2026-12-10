@@ -7,13 +7,17 @@ public struct DocumentMeta: Codable, Identifiable, Hashable, Sendable {
     public var created: Date
     public var modified: Date
     public var snippet: String
+    /// `nil` means "no folder" (shown at the root). Optional, so documents saved before
+    /// folders existed decode this as `nil` automatically — no migration needed.
+    public var folderID: UUID?
 
-    public init(id: UUID, title: String, created: Date, modified: Date, snippet: String) {
+    public init(id: UUID, title: String, created: Date, modified: Date, snippet: String, folderID: UUID? = nil) {
         self.id = id
         self.title = title
         self.created = created
         self.modified = modified
         self.snippet = snippet
+        self.folderID = folderID
     }
 }
 

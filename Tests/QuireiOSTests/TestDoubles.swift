@@ -4,7 +4,7 @@ import Foundation
 import QuireAI
 import QuireDomain
 
-final class DocumentStoreFake: DocumentStoring {
+final class DocumentStoreFake: DocumentStoring, @unchecked Sendable {
     var index: [DocumentMeta] = []
     var bodies: [UUID: String] = [:]
 
@@ -14,6 +14,10 @@ final class DocumentStoreFake: DocumentStoring {
     func readBody(_ id: UUID) -> String { bodies[id] ?? "" }
     func writeBody(_ id: UUID, _ text: String) throws { bodies[id] = text }
     func removeDocument(_ id: UUID) {}
+
+    var folders: [Folder] = []
+    func loadFolders() throws -> [Folder] { folders }
+    func saveFolders(_ newFolders: [Folder]) throws { folders = newFolders }
 }
 
 final class ConversationStoreFake: ConversationStoring {

@@ -1,6 +1,7 @@
 // Library flow: opening, creating, renaming and deleting documents, and the settings sheet.
 
 import QuireSettings
+import SwiftUI
 import UIKit
 
 extension AppCoordinator: LibraryViewControllerDelegate {
@@ -39,12 +40,41 @@ extension AppCoordinator: LibraryViewControllerDelegate {
     }
 
     func libraryDidRequestSettings(_ controller: LibraryViewController) {
-        let settings = SettingsViewController(settings: SettingsViewModel(settings: environment.settings))
-        let navigation = UINavigationController(rootViewController: settings)
-        settings.onDone = { [weak self, weak navigation] in
+        let viewModel = SettingsViewModel(settings: environment.settings)
+        let hosting = UIHostingController(rootView: SettingsView(settings: viewModel, onDone: {}))
+        let navigation = UINavigationController(rootViewController: hosting)
+        hosting.rootView.onDone = { [weak self, weak navigation] in
             self?.environment.assistant.reloadProvider()
             navigation?.dismiss(animated: true)
         }
         presenter.present(navigation, animated: true)
+    }
+
+    func libraryDidRequestNewFolder(_ controller: LibraryViewController) {
+        let folder = environment.library.createFolder(name: "Nova pasta")
+        library(controller, didRequestRenameFolder: folder.id)
+    }
+
+    func library(_ controller: LibraryViewController, didRequestRenameFolder id: UUID) {
+        let current = environment.library.folders.first { $0.id == id }?.name ?? ""
+        let alert = UIAlertController(title: "Renomear pasta", message: nil, preferredStyle: .alert)
+        alert.addTextField { $0.text = current }
+        alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Renomear", style: .default) { [weak self, weak alert] _ in
+            self?.environment.library.renameFolder(id, to: alert?.textFields?.first?.text ?? "")
+        })
+        presenter.present(alert, animated: true)
+    }
+
+    func library(_ controller: LibraryViewController, didRequestDeleteFolder id: UUID) {
+        let name = environment.library.folders.first { $0.id == id }?.name ?? "Esta pasta"
+        let alert = UIAlertController(title: "Apagar “\(name)”?",
+                                      message: "Os documentos dentro dela não são apagados — voltam para fora de pastas.",
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Apagar pasta", style: .destructive) { [weak self] _ in
+            self?.environment.library.deleteFolder(id)
+        })
+        presenter.present(alert, animated: true)
     }
 }

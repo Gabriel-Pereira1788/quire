@@ -28,6 +28,7 @@ final class AppCoordinator: ObservableObject {
     @Published var reviewing: Proposal?
     @Published var applyError: String?
     @Published var renamingID: UUID?
+    @Published var renamingFolderID: UUID?
     @Published var pendingDeleteID: UUID?
     @Published var searchFocusRequest = 0
     @Published var composerFocusRequest = 0
@@ -68,6 +69,11 @@ final class AppCoordinator: ObservableObject {
         store.flush()
         store.create()
         titleFocusRequest += 1
+    }
+
+    func newFolder() {
+        let folder = store.createFolder(name: "Nova pasta")
+        renamingFolderID = folder.id
     }
 
     func requestDelete(_ id: UUID?) { pendingDeleteID = id ?? store.selectedID }

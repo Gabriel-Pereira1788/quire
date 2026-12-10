@@ -34,6 +34,29 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(try sut.loadIndex(), [doc])
     }
 
+    func test_loadFolders_whenNoFoldersFile_returnsEmpty() throws {
+        XCTAssertEqual(try makeDocuments().loadFolders(), [])
+    }
+
+    func test_saveFolders_thenLoadFolders_roundTripsFolders() throws {
+        let sut = try makeDocuments()
+        let folder = Folder(id: UUID(), name: "Poemas", created: fixedDate)
+        try sut.saveFolders([folder])
+
+        XCTAssertEqual(try sut.loadFolders(), [folder])
+    }
+
+    func test_loadIndex_whenDocumentPredatesFolders_decodesFolderIDAsNil() throws {
+        let sut = try makeDocuments()
+        let json = """
+        [{"id":"\(UUID().uuidString)","title":"Draft","created":"2023-11-14T22:13:20Z",
+          "modified":"2023-11-14T22:13:20Z","snippet":""}]
+        """
+        try Data(json.utf8).write(to: sut.directory.appendingPathComponent("index.json"))
+
+        XCTAssertEqual(try sut.loadIndex().first?.folderID, nil)
+    }
+
     func test_loadIndex_whenFileIsCorrupt_throws() throws {
         let sut = try makeDocuments()
         try Data("not json".utf8).write(to: sut.directory.appendingPathComponent("index.json"))

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where documents live. The app depends on this; the storage format is an implementation detail.
-public protocol DocumentStoring {
+public protocol DocumentStoring: Sendable {
     func prepare() throws
     func loadIndex() throws -> [DocumentMeta]
     func saveIndex(_ documents: [DocumentMeta]) throws
@@ -10,6 +10,9 @@ public protocol DocumentStoring {
     /// Removes a document and its conversation. Recoverable where the platform allows it
     /// (the macOS Trash); permanent elsewhere.
     func removeDocument(_ id: UUID)
+    /// A store with no saved folders yet (or an older index predating folders) yields `[]`.
+    func loadFolders() throws -> [Folder]
+    func saveFolders(_ folders: [Folder]) throws
 }
 
 /// Where a document's assistant conversation lives. Callers address it by document ID only.

@@ -5,7 +5,7 @@ import QuireDomain
 ///   ~/Library/Application Support/Quire/Documents/index.json
 ///   ~/Library/Application Support/Quire/Documents/<uuid>.md
 /// Pure I/O — no published state, no SwiftUI. `DocumentListViewModel` owns state.
-public struct DocumentRepository: DocumentStoring {
+public struct DocumentRepository: DocumentStoring, Sendable {
     private let paths: StoragePaths
 
     public var directory: URL { paths.directory }
@@ -36,6 +36,21 @@ public struct DocumentRepository: DocumentStoring {
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(documents).write(to: paths.indexURL, options: .atomic)
+    }
+
+    public func loadFolders() throws -> [Folder] {
+        guard FileManager.default.fileExists(atPath: paths.foldersURL.path) else { return [] }
+        let data = try Data(contentsOf: paths.foldersURL)
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode([Folder].self, from: data)
+    }
+
+    public func saveFolders(_ folders: [Folder]) throws {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(folders).write(to: paths.foldersURL, options: .atomic)
     }
 
     public func readBody(_ id: UUID) -> String {
