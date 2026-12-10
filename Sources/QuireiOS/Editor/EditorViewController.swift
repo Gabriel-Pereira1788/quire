@@ -107,7 +107,9 @@ final class EditorViewController: UIViewController {
 
     private func refreshStatus() {
         let words = TextMetrics.wordCount(textView.text)
-        navigationItem.subtitle = "\(words) \(words == 1 ? "palavra" : "palavras") · \(saveText)"
+        let characters = TextMetrics.characterCount(textView.text)
+        navigationItem.subtitle = "\(words) \(words == 1 ? "palavra" : "palavras") · "
+            + "\(characters) \(characters == 1 ? "caractere" : "caracteres") · \(saveText)"
     }
 
     private var saveText: String {

@@ -38,4 +38,12 @@ final class DomainTests: XCTestCase {
         XCTAssertEqual([IntentKind.improves, .reorders, .newIdea, .question].map(\.title),
                        ["Melhora a redação", "Reorganiza sua ideia", "Introduz uma ideia nova", "Pergunta para você"])
     }
+
+    func test_characterCount_countsEveryGraphemeIncludingSpaces() {
+        XCTAssertEqual(TextMetrics.characterCount("a é ok"), 6)
+    }
+
+    func test_characterCount_whenEmpty_isZero() {
+        XCTAssertEqual(TextMetrics.characterCount(""), 0)
+    }
 }

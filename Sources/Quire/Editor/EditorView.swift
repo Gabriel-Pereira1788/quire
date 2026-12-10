@@ -30,8 +30,10 @@ struct EditorView: View {
 
     private func counter(_ text: String) -> some View {
         let words = TextMetrics.wordCount(text)
+        let characters = TextMetrics.characterCount(text)
         let selected = TextMetrics.wordCount(model.selection.text)
-        var label = "\(words) \(words == 1 ? "palavra" : "palavras")"
+        var label = "\(words) \(words == 1 ? "palavra" : "palavras") · "
+            + "\(characters) \(characters == 1 ? "caractere" : "caracteres")"
         if selected > 0 { label += " · \(selected) \(selected == 1 ? "selecionada" : "selecionadas")" }
         return Text(label)
             .font(Q.Font.caption)
