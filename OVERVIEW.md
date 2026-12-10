@@ -1,53 +1,59 @@
 # Quire — Product & Technical Overview
 
-Status: working macOS app, native Xcode project, builds and tests green as of this
-document. Written as a self-contained brief for anyone (human or agent) picking up
-the project without prior context.
+Status: working **macOS and iOS/iPadOS** apps sharing one core. Written as a
+self-contained brief for anyone (human or agent) picking up the project without
+prior context.
 
 ## 1. What Quire is
 
-Quire is a native **macOS** writing app: a Markdown editor, a document library, and a
-contextual AI assistant that helps the author think without rewriting them. Target
-distribution: **Mac App Store**.
+Quire is a writing app, native on **macOS** and **iOS/iPadOS**: a Markdown editor, a
+document library, and a contextual AI assistant that helps the author think without
+rewriting them. Target distribution: Mac App Store (macOS) and TestFlight → App Store
+(iOS).
 
 Product thesis, in order of priority:
 1. **The author's words are never touched without explicit approval.** AI never edits
    the document directly — every suggestion becomes a reviewable `Proposal`.
-2. **The AI should help you think, not think for you.** Prompts (`Infra/AI/Prompts.swift`)
+2. **The AI should help you think, not think for you.** Prompts (`QuireAI/Prompts.swift`)
    are written to prefer questions and observations over rewrites, and to explicitly
    label when a suggestion introduces a new idea vs. improves an existing one.
-3. **Local-first.** Documents are plain `.md` files on disk. No account, no cloud sync.
-   AI is optional — the app is fully usable with zero network access (Demo mode).
+3. **Local-first.** Documents are plain `.md` files on disk. No account, no cloud sync
+   between devices (macOS and iOS each keep their own local copy — see §5). AI is
+   optional — the app is fully usable with zero network access (Demo mode).
 
 ## 2. Features
 
-### 2.1 Document Library (left sidebar)
+Both apps share the same view models and domain logic (`Packages/QuireCore`); only the
+view layer differs (SwiftUI + AppKit on macOS, UIKit View Code on iOS/iPadOS — ADR 0001).
+
+### 2.1 Document Library
 - List of documents, newest-modified first, with title + relative date + one-line
   snippet (first non-heading line, Markdown syntax stripped).
-- Search (⇧⌘F) filters by title or body content.
-- Inline rename (double-click / context menu), delete → moves to macOS Trash
-  (recoverable from Finder), not a hard delete.
-- New document (⌘N) creates an untitled `.md` + focuses the title field.
+- Search filters by title or body content (⇧⌘F on macOS).
+- Inline rename, delete → moves to the macOS Trash (recoverable from Finder) or is
+  removed outright where the platform has no trash (iOS).
+- New document creates an untitled `.md` and focuses the title field.
+- iPad: `UISplitViewController` shows library + editor side by side; iPhone stacks them.
 
-### 2.2 Markdown Editor (center)
-- Single `NSTextView` (TextKit 1) bridged into SwiftUI. The text storage is **always
-  the literal Markdown** — styling only changes *attributes*, never characters, so
-  what's on disk is exactly what the user typed.
-- Live styling: headings, bold, italic, inline code, links, lists, blockquotes.
-  Syntax marks (`#`, `**`, `` ` ``) are dimmed rather than hidden; heading/list markers
-  hang into the left margin so the text column stays visually aligned.
-- Centered, capped-width column (~68ch) that recenters on window resize.
-- Title is a separate field above the body (not inside the scrolling body).
-- Word count + autosave status (`Saved` / `Saving…` / `Couldn't save — Retry`) in a
-  status line under the editor. Autosave is debounced (600ms after last keystroke);
-  flushes immediately on document switch, window close, or quit.
-- Selecting text shows a floating action bar (Improve / Develop / Discuss / Compare)
-  anchored under the selection; the same four actions are also in the right-click menu.
+### 2.2 Markdown Editor
+- Text storage is **always the literal Markdown** — styling only changes *attributes*,
+  never characters, so what's on disk is exactly what the user typed. macOS uses
+  `NSTextView` (TextKit 1) bridged into SwiftUI; iOS uses `UITextView` directly (MVC —
+  ADR 0001 explicitly skips MVVM here since the text view already owns the text state).
+- Live styling (shared styler, `QuireEditor`): headings, bold, italic, inline code,
+  links, lists, blockquotes. Syntax marks are dimmed rather than hidden; heading/list
+  markers hang into the left margin so the text column stays aligned.
+- Centered, capped-width column (~68ch) that recenters on window/size-class change.
+- Word count + autosave status (`Saved` / `Saving…` / `Couldn't save — Retry`).
+  Autosave is debounced (600ms after last keystroke); flushes immediately on document
+  switch, window close/background, or quit.
+- Selecting text shows a floating action bar (Improve / Develop / Discuss / Compare) on
+  macOS; iOS shows a `FormattingBar` above the keyboard.
 
-### 2.3 AI Assistant (right sidebar / inspector)
+### 2.3 AI Assistant
 - Per-document conversation thread, persisted next to the document (`<uuid>.chat.json`),
   reloaded when you switch documents.
-- Four selection-driven actions (keyboard: ⌥⌘I / ⌥⌘D / ⌥⌘J / ⌥⌘R):
+- Four selection-driven actions (macOS keyboard: ⌥⌘I / ⌥⌘D / ⌥⌘J / ⌥⌘R):
   - **Improve writing** — grammar/clarity/flow only, meaning preserved, result is a
     reviewable `Proposal`.
   - **Develop idea** — no rewrite; the assistant names the implicit gap in the
@@ -58,61 +64,72 @@ Product thesis, in order of priority:
   - **Compare changes…** — same as Improve, but opens the Compare sheet immediately
     once the suggestion resolves.
 - Free-form chat composer, whole-document context sent with every question (passage
-  quote attached when relevant). Return sends, ⇧Return inserts a newline, ⌘. stops
-  an in-flight response.
-- Suggested conversation starters when a thread is empty ("Find contradictions",
-  "What's my main argument?", "Steelman the opposite").
+  quote attached when relevant).
 - Every AI-produced message carries an explicit **intent tag**: *Improves wording* /
   *Reorders your idea* / *Introduces a new idea* / *Question for you* — so the author
   always knows whether something is their idea reworded or a new claim.
-- Minimize control lives in the assistant panel's own header (leading edge, right next
-  to the panel it collapses); a "Show Assistant" button appears in the main toolbar
-  only while the panel is hidden, so there's no duplicate control when it's open.
+- On an AI or network failure, a friendly notice explains what happened (`AssistantNotice`
+  on iOS, an inline banner on macOS) — never a silent failure, never a raw error string.
 
-### 2.4 Review / Compare sheet
-- Word-level diff (LCS over word+whitespace tokens) between the original passage and
-  the proposed revision — side-by-side or inline layout.
+### 2.4 Review / Compare
+- Word-level diff (`QuireReview`, LCS over word+whitespace tokens) between the original
+  passage and the proposed revision — side-by-side or inline on macOS, a rendered diff
+  (`DiffRenderer`) on iOS.
 - "Edit before applying" switches to a free-text editor over the proposed text before
   committing.
-- **Apply** writes through `NSTextView.shouldChangeText`/`didChangeText`, so it is a
-  single **⌘Z** — never a second, app-specific undo mechanism. If the original passage
-  changed since the suggestion was made (user kept typing), Quire re-locates it by
-  exact text match; if that also fails, it refuses and leaves the document untouched
-  rather than applying to the wrong place.
+- **Apply** on macOS writes through `NSTextView.shouldChangeText`/`didChangeText`, so
+  it's a single **⌘Z** — never a second, app-specific undo mechanism. If the original
+  passage changed since the suggestion was made, Quire re-locates it by exact text
+  match; if that also fails, it refuses and leaves the document untouched.
 - **Discard** marks the proposal discarded in the thread and returns focus to the editor.
 
-### 2.5 Settings (⌘,)
+### 2.5 Settings
 - **AI engine** picker: Automatic / Online (OpenRouter) / On-device (Apple
-  Intelligence) / Demo mode — takes effect immediately (no separate save step).
-- **OpenRouter** section: API key (stored in Keychain, service `app.quire.openrouter`),
-  model id field (any OpenRouter slug, e.g. `anthropic/claude-sonnet-4.5`; default
-  `openrouter/auto` lets OpenRouter's router pick). `OPENROUTER_API_KEY` env var
-  overrides the stored key (useful for development via Xcode scheme arguments).
+  Intelligence) / Demo mode — takes effect immediately, no separate save step.
+- **OpenRouter** section: API key (Keychain, service `app.quire.openrouter`), model id
+  (any OpenRouter slug, e.g. `anthropic/claude-sonnet-4.5`; default `openrouter/auto`
+  lets OpenRouter's router pick). `OPENROUTER_API_KEY` env var overrides the stored key.
+- Shared `SettingsViewModel` (`QuireSettings`); macOS hosts it in a SwiftUI `Form`,
+  iOS today reimplements the same fields in UIKit (`SettingsViewController` +
+  `TextFieldCell`) — collapsing that duplication by hosting the SwiftUI form inside
+  the iOS app via `UIHostingController` is tracked work, not yet done.
 - Everything here is one engine swap away from using a different AI vendor entirely —
   see §4.
 
-## 3. Architecture (MVVM, modular by domain)
+## 3. Architecture
 
-Full contract lives in [ARCHITECTURE.md](ARCHITECTURE.md); summary:
+Full contract lives in [ARCHITECTURE.md](ARCHITECTURE.md); condensed map:
 
 ```
-Sources/Quire/                 macOS app: SwiftUI + AppKit views only
-  App/                         AppCoordinator (the only type that knows >1 feature), QuireApp, ContentView, WindowChrome
-  Library/ Editor/ Assistant/  one folder per feature, same names as Sources/QuireiOS/
-  Review/ Settings/
-  Support/                     Q-styled components shared by the features
-Packages/QuireCore/            everything that is not a view, shared with iOS:
-  QuireDomain  QuireAI  QuireAssistant  QuireDocuments  QuireEditor
-  QuireReview  QuirePersistence  QuireSettings  QuireDesignTokens  ...
+Packages/QuireCore/          SPM package, one library per module, shared by both apps
+  QuireDomain                 models + storage contracts (DocumentStoring, ConversationStoring,
+                               AIConfiguration) — depends on nothing
+  QuireDesignTokens           colors, spacing, type — SwiftUI only, no AppKit/UIKit
+  QuireReview                 WordDiff, LineDiff — pure algorithms
+  QuireAI                     AIProvider adapters (OpenRouter/FoundationModels/Demo), Prompts,
+                               AIAdapterFactory
+  QuirePersistence            file repositories (DocumentRepository, ConversationRepository), Keychain
+  QuireEditor                 Markdown styler + editor theme, AppKit and UIKit font/color bridging
+  QuireDocuments               DocumentListViewModel
+  QuireAssistant               AssistantViewModel, SelectionAction, Proposal editing
+  QuireSettings                SettingsViewModel, persisted AIConfiguration
+
+Sources/Quire/                macOS app — SwiftUI + AppKit views only, feature folders
+                               (App/ Library/ Editor/ Assistant/ Review/ Settings/ Support/),
+                               AppCoordinator is the only type that knows >1 feature
+Sources/QuireiOS/              iOS/iPadOS app — UIKit in View Code, feature folders mirroring
+                               the Mac app's, one coordinator per feature (MVVM-C) except the
+                               editor (MVC — ADR 0001)
+Tests/                        app-level tests; package tests live beside each QuireCore module
 ```
 
-Hard rules:
-- Package module dependencies are checked by the compiler; the apps hold views only.
-- A feature folder never reaches into another feature's views; cross-feature flow goes
-  through `AppCoordinator` only.
-- View models never touch disk/network/Keychain directly — repositories in `QuirePersistence` do.
-- `Support/` is domain-blind (generic components only); anything styled around a specific
-  domain concept (e.g. `IntentTag`) lives in its owning feature folder.
+Rules (§ numbers match [ARCHITECTURE.md](ARCHITECTURE.md)): dependencies point down and
+the compiler enforces it through package targets (unlike the macOS-only, single-target
+era of this project, module boundaries here are real, not folder convention); view
+models take their storage/AI dependencies through their initializers and never do I/O
+themselves; AI is swappable through the one `AIProvider` seam; storage failures are a
+typed `StorageError`, never a raw `Foundation` error reaching a view model; design
+tokens are domain-blind.
 
 ## 4. AI engine abstraction
 
@@ -125,72 +142,72 @@ protocol AIProvider: Sendable {
 ```
 
 Everything above this line (prompts, conversation state, UI) only ever sees the
-protocol. Three concrete adapters today:
+protocol. Three concrete adapters today (`Packages/QuireCore/Sources/QuireAI/`):
 
 | Adapter | Engine | Requires | Notes |
 |---|---|---|---|
-| `OpenRouterProvider` | Online | OpenRouter API key | POST `https://openrouter.ai/api/v1/chat/completions`, OpenAI-compatible request/response. Model id fully configurable. |
-| `FoundationModelsProvider` | On-device | macOS 26+, Apple Intelligence enabled on-device | Wraps `FoundationModels.LanguageModelSession`; gated by `SystemLanguageModel.default.availability`. |
-| `DemoProvider` | Demo | nothing | Offline, deterministic: mechanical text cleanup for "Improve" (filler-word stripping, spacing, capitalization), plain "I can't do this without a model" for everything else. Never silently fakes a real answer. |
+| `OpenRouterProvider` | Online | OpenRouter API key | POST `https://openrouter.ai/api/v1/chat/completions`, OpenAI-compatible request/response; takes an injected `URLSession` for testing. |
+| `FoundationModelsProvider` | On-device | macOS/iOS 26+, Apple Intelligence enabled | Wraps `FoundationModels.LanguageModelSession`; gated by `SystemLanguageModel.default.availability`. |
+| `DemoProvider` | Demo | nothing | Offline, deterministic: mechanical text cleanup for "Improve", plain "I can't do this without a model" otherwise. Never silently fakes a real answer. |
 
-`AIAdapterFactory.make()` picks one from `AISettings.engine`:
+`AIAdapterFactory`, constructed with an `AIConfiguration` (+ an injectable `URLSession`
+and on-device-availability closure, for testing), picks one in `make()`:
 - `.automatic` → online if a key is set, else on-device if available, else demo.
 - `.online` / `.onDevice` / `.demo` → that one specifically, falling back to Demo if
-  the forced choice isn't actually usable (e.g. On-device picked but Apple
-  Intelligence is off — never a hard failure, always an honest fallback plus a
-  specific, correct explanation of *why* in the UI, via `AssistantViewModel.demoReason`).
+  the forced choice isn't actually usable — never a hard failure, always an honest
+  fallback plus a specific explanation of *why* in the UI.
 
-Adding a fourth engine = one new `AIProvider` conformance in `Infra/AI/` + one branch
-in the factory. No other file changes.
+Adding a fourth engine = one new `AIProvider` conformance in `QuireAI` + one branch in
+the factory. No app-level changes on either platform.
 
 ## 5. Data & storage
 
-Plain files, no database, no cloud:
+Plain files, no database, no cloud, **not shared between the two apps** (no App Group
+configured — a document created on the Mac does not appear on iOS and vice versa; this
+is a known gap, see §8):
 
 ```
-~/Library/Containers/com.quire.Quire/Data/Library/Application Support/Quire/Documents/
+<app's Application Support container>/Quire/Documents/
   index.json              — array of {id, title, created, modified, snippet}
   <uuid>.md                — document body, literal Markdown
   <uuid>.chat.json         — that document's assistant conversation
 ```
 
-(Path is sandbox-redirected — see §6. Pre-sandbox builds used
-`~/Library/Application Support/Quire/Documents/` directly.)
+- macOS container (App Sandbox on): `~/Library/Containers/com.quire.Quire/Data/Library/Application Support/Quire/Documents/`.
+- iOS container: the app's own sandboxed `Application Support` directory (bundle id `com.quire.QuireiOS`).
+- `index.json` is rewritten atomically on every structural change. Dates are ISO 8601.
+  Encoding/decoding lives entirely in `DocumentRepository`/`ConversationRepository`
+  (`QuirePersistence`) — view models never touch `Data`/`JSONEncoder` directly.
+- API key: platform Keychain (`app.quire.openrouter`), never in a plist, never logged.
+- A corrupt conversation file is copied to `<name>.corrupt` before being overwritten,
+  rather than silently discarded (`StorageError.corruptConversation`).
 
-- `index.json` is rewritten atomically on every structural change (create/rename/delete,
-  and after each debounced body autosave).
-- Dates are ISO 8601. Encoding/decoding lives entirely in `DocumentRepository`/
-  `ConversationRepository` (`Infra/Persistence/`) — ViewModels never touch `Data`/`JSONEncoder`.
-- API key: macOS Keychain (`app.quire.openrouter`), never in a plist, never logged.
-- Everything else UI-state (window frame, assistant visibility, selected engine) is
-  `UserDefaults`, scoped to the app's sandbox container.
+## 6. Build, signing, distribution, CI
 
-## 6. Build, signing, distribution
+- **Native Xcode project** (`Quire.xcodeproj`, two schemes: `Quire` macOS and `QuireiOS`),
+  generated from a checked-in [`project.yml`](project.yml) via
+  [XcodeGen](https://github.com/yonaskolb/XcodeGen) — regenerate with `xcodegen generate`
+  after editing `project.yml`; CI fails if the committed `.xcodeproj` is stale (ADR 0002).
+- Deployment target **26.0** on both platforms, Swift 6.0, strict concurrency on.
+- **App Sandbox is on** for macOS (`Sources/Quire/Quire.entitlements`): app-sandbox,
+  network.client (OpenRouter calls), files.user-selected.read-write — mandatory for Mac
+  App Store submission, verified working end-to-end.
+- Code signing is `Automatic`; **Team and bundle identifiers are still placeholders**
+  (`com.quire.Quire`, `com.quire.QuireiOS`) — both must be set to real, App Store
+  Connect–registered values before archiving for submission.
+- Asset Catalog has `AppIcon`/`AccentColor` slots wired into the build but **no actual
+  icon images yet**.
+- **CI** (ADR 0002): every check is a Fastlane lane (`fastlane/Fastfile`); CI config
+  files only install tools and call `bundle exec fastlane ci`. `ci` runs, in order:
+  SwiftLint (errors fail the lane, `.swiftlint.baseline.json` grandfathers old
+  warnings), `project.pbxproj`-vs-`project.yml` drift check, `QuireCore` package
+  tests, macOS app tests, iOS app tests (on `QUIRE_IOS_SIMULATOR`, default "iPhone 17").
+  GitHub Actions is the primary CI; `.gitlab-ci.yml` mirrors the same pipeline.
+  `beta` builds the iOS app and ships it to TestFlight (needs `QUIRE_TEAM_ID` +
+  an App Store Connect API key, `docs/adr/0002-ci-cd.md`).
+- No CocoaPods — Swift Package Manager only, by deliberate decision (ADR 0002).
 
-- **Native Xcode project** (`Quire.xcodeproj`), generated from a checked-in
-  [`project.yml`](project.yml) via [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-  — not SwiftPM, not a thin wrapper. The `.xcodeproj` itself is committed so cloning +
-  opening works without XcodeGen installed; regenerate with `xcodegen generate` after
-  editing `project.yml`.
-- Deployment target **macOS 26.0** (`MACOSX_DEPLOYMENT_TARGET`), Xcode 26+, Swift 6.0,
-  Swift 6 strict concurrency on (the whole AppKit text-editing stack and the design
-  tokens that hold `NSFont`/`NSColor` are explicitly `@MainActor`-isolated).
-- **App Sandbox is on** (`Sources/Quire/Quire.entitlements`):
-  `com.apple.security.app-sandbox`, `com.apple.security.network.client` (outbound
-  OpenRouter calls), `com.apple.security.files.user-selected.read-write`. This is
-  mandatory for Mac App Store submission and is already verified working (document
-  persistence, Keychain, network all function correctly inside the sandbox container).
-- Code signing is `Automatic` with **no Team set yet** and a **placeholder bundle
-  identifier** (`com.quire.Quire`) — both must be set to real values (Developer Team,
-  App Store Connect–registered bundle id) before archiving for submission.
-- Asset Catalog (`Sources/Quire/Assets.xcassets`) has `AppIcon`/`AccentColor` slots
-  wired into the build (`ASSETCATALOG_COMPILER_APPICON_NAME`) but **no actual icon
-  images yet** — drop them into the appiconset in Xcode.
-- Unit tests (`QuireTests`, hosted against the `Quire.app` target) run via `⌘U` or
-  `xcodebuild -scheme Quire test`: word-diff reconstruction, prompt-response parsing,
-  document persistence round-trip.
-
-## 7. Shortcuts
+## 7. Shortcuts (macOS)
 
 | Action | Keys |
 |---|---|
@@ -203,21 +220,28 @@ Plain files, no database, no cloud:
 | Send message · Apply change · Discard | ↩ · ⌘↩ · esc |
 | Settings | ⌘, |
 
+iOS/iPadOS has no hardware-shortcut table today; selection actions are reachable through
+the `FormattingBar` and the assistant's suggestion list (`SuggestionList`/`SuggestionFlow`).
+
 ## 8. Known gaps / explicitly out of scope today
 
-- **Not yet submitted anywhere** — signing Team + bundle id + app icon + App Store
-  Connect listing are all still placeholder/missing (§6).
-- No light appearance — only `.preferredColorScheme(.dark)` is tuned; light-mode
-  tokens would mirror the same semantic roles but don't exist yet.
+- **Not yet submitted anywhere** — signing Team, bundle identifiers, app icon and App
+  Store Connect listings are all still placeholder/missing on both platforms (§6).
+- **No sync between the two apps** — each keeps an independent local document store
+  (§5). Adding one means an App Group (or a real sync backend), which doesn't exist yet
+  and isn't a small addition.
 - Responses are not streamed — a full reply appears at once behind a thinking
-  indicator with a Stop button, not token-by-token.
-- No version history beyond the OS undo stack (the Compare sheet's framing assumes
-  this is enough for this product; revisit if that assumption breaks).
+  indicator, not token-by-token.
+- No version history beyond the OS undo stack (macOS) / standard edit menu (iOS).
 - Restyling re-parses the whole document on every keystroke — fine at essay length,
   would need incremental/paragraph-scoped styling for book-length documents.
-- `FoundationModelsProvider` compiles and gates correctly but has never produced a
-  real on-device reply in this environment — the dev Mac doesn't have Apple
-  Intelligence enabled (`SystemLanguageModel.default.availability ==
+- `FoundationModelsProvider` compiles and gates correctly but has never produced a real
+  on-device reply in this development environment — Apple Intelligence is not enabled
+  on the dev Mac (`SystemLanguageModel.default.availability ==
   .unavailable(.appleIntelligenceNotEnabled)` as of this writing).
-- Single platform: AppKit-specific (`NSTextView`, `NSViewRepresentable`) — not
-  portable to iOS/iPadOS without a second Editor-module implementation.
+- No snapshot tests yet for the iOS views (`DiffRenderer`, `ProposalCardView`,
+  `MessageCell`, `FormattingBar`) — tracked work.
+- `DocumentListViewModel`'s search is backed by a thread-safe, GCD-protected index
+  (`SearchIndexStore`, `docs/adr/0003-concurrency.md`) built in parallel on library
+  open and kept current by a background indexing queue — not yet extended to
+  conversations (deliberately; see the ADR's "Consequências").

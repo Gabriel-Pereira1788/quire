@@ -1,23 +1,28 @@
-# Quire — macOS writing & thinking assistant (MVP)
+# Quire — writing & thinking assistant for macOS and iOS/iPadOS (MVP)
 
-A native SwiftUI + AppKit writing app: a Markdown editor, a document library, and a contextual
-AI assistant that helps you think without rewriting you. Design reference: the "Quire" Design
+A native writing app — SwiftUI + AppKit on macOS, UIKit (View Code) on iOS/iPadOS, sharing
+one `QuireCore` Swift package: a Markdown editor, a document library, and a contextual AI
+assistant that helps you think without rewriting you. Design reference: the "Quire" Design
 canvas (main window, review sheet, first launch, design system).
 
 ## Run
 
-Native Xcode project (not SwiftPM) — requires macOS 26+ and Xcode 26+ (Swift 6.0). The
-deployment target tracks the `FoundationModels` framework used by the on-device AI engine;
-see [ARCHITECTURE.md](ARCHITECTURE.md) for the module layout and the AI adapter seam.
+Native Xcode project (not SwiftPM at the app level — see `Packages/QuireCore` for the shared
+SPM package) — requires macOS 26+ and Xcode 26+ (Swift 6.0) on both platforms. The deployment
+target tracks the `FoundationModels` framework used by the on-device AI engine; see
+[ARCHITECTURE.md](ARCHITECTURE.md) for the module layout and the AI adapter seam.
 
 ```sh
-open Quire.xcodeproj           # ⌘R to run, ⌘U to run QuireTests
+open Quire.xcodeproj           # pick a scheme: Quire (macOS, ⌘R) or QuireiOS (⌘R on a simulator)
+                                # ⌘U runs that scheme's tests
 ```
 
-The App Sandbox entitlement is on (`Sources/Quire/Quire.entitlements`, with network-client
-and user-selected-file access) — this app is meant to ship through the Mac App Store.
-Signing is set to Automatic; pick your Team in the Quire target's **Signing & Capabilities**
-tab, and set a real bundle identifier before archiving (`com.quire.Quire` is a placeholder).
+The App Sandbox entitlement is on for macOS (`Sources/Quire/Quire.entitlements`, with
+network-client and user-selected-file access) — this app is meant to ship through the Mac
+App Store; the iOS app targets TestFlight → the App Store the same way.
+Signing is set to Automatic; pick your Team in each target's **Signing & Capabilities**
+tab, and set real bundle identifiers before archiving (`com.quire.Quire` /
+`com.quire.QuireiOS` are placeholders).
 To set the OpenRouter key without touching Settings UI: **Product → Scheme → Edit Scheme…
 → Run → Arguments → Environment Variables** → add `OPENROUTER_API_KEY`.
 
@@ -26,8 +31,8 @@ The project is generated from [`project.yml`](project.yml) via
 is committed so cloning + opening works without XcodeGen installed; after editing
 `project.yml` (new target, new build setting), regenerate with `xcodegen generate`.
 
-Three AI engines, switchable in **Settings (⌘,)**: **Online** (OpenRouter, needs an API
-key), **On-device** (Apple Intelligence via `FoundationModels`, needs a supported Mac
+Three AI engines, switchable in **Settings** (⌘, on macOS): **Online** (OpenRouter, needs an API
+key), **On-device** (Apple Intelligence via `FoundationModels`, needs a supported device
 with Apple Intelligence turned on), and **Demo**. **Automatic** (default) prefers
 Online when a key is set, falls back to On-device, then Demo. Demo mode is clearly
 labelled in the assistant header, in every sample reply and in the review sheet; its
@@ -35,10 +40,10 @@ labelled in the assistant header, in every sample reply and in the review sheet;
 The OpenRouter API key is stored in the Keychain; the model is configurable
 (default `openrouter/auto`, lets OpenRouter pick — set e.g. `anthropic/claude-sonnet-4.5`
 to pin one).
-
 ## Architecture
 
-MVVM, modular by domain — see [ARCHITECTURE.md](ARCHITECTURE.md) for the full contract.
+MVVM, modular by domain, dependencies enforced by the compiler through package targets —
+see [ARCHITECTURE.md](ARCHITECTURE.md) for the full contract.
 
 ```
 Sources/Quire/           macOS app (SwiftUI + AppKit views)
@@ -50,18 +55,21 @@ Packages/QuireCore/      shared core: domain, AI providers, assistant, persisten
                          editor styling, diff, settings, design tokens
 ```
 
-- **Documents** live in `~/Library/Application Support/Quire/Documents/` as plain `.md` files.
-  Conversations sit beside them as `<uuid>.chat.json`. Delete moves files to the Trash.
+- **Documents** live in each app's own sandboxed `Application Support/Quire/Documents/`
+  (on macOS: `~/Library/Containers/com.quire.Quire/Data/Library/Application Support/...`)
+  as plain `.md` files. Conversations sit beside them as `<uuid>.chat.json`. Delete moves
+  files to the Trash on macOS; the two apps do not share documents (no App Group yet —
+  see [OVERVIEW.md](OVERVIEW.md) §8).
 - **Editor**: the text storage is always literal Markdown. Styling changes attributes only:
   syntax marks are dimmed and heading/list marks hang into the margin. The measure is capped at
   about 68ch and centered at any width.
 - **Never auto-edits**: AI output becomes a `Proposal`. It is applied only from the review sheet,
-  through `NSTextView.shouldChangeText/didChangeText`, so it's a single **⌘Z**. If the passage
-  changed in the meantime, Quire finds it again or refuses and leaves the text alone.
+  through `NSTextView.shouldChangeText/didChangeText` on macOS, so it's a single **⌘Z**. If the
+  passage changed in the meantime, Quire finds it again or refuses and leaves the text alone.
 - **Prompts** (`Packages/QuireCore/Sources/QuireAI/Prompts.swift`) hold the product rules: preserve intent, label new ideas,
   prefer questions to rewrites.
 
-## Shortcuts
+## Shortcuts (macOS)
 
 | Action | Keys |
 |---|---|
@@ -73,18 +81,25 @@ Packages/QuireCore/      shared core: domain, AI providers, assistant, persisten
 | Ask assistant / Stop response | ⌥⌘K / ⌘. |
 | Send message · Apply change · Discard | ↩ · ⌘↩ · esc |
 
-AI actions are also in the editor's right-click menu and in the floating bar that appears when you select text.
+AI actions are also in the editor's right-click menu and in the floating bar that appears
+when you select text. iOS/iPadOS has no hardware-shortcut table; the same four actions are
+reachable through the `FormattingBar` and the assistant's suggestion list.
 
 ## Trade-offs and what's left
 
-- Builds and tests clean under `xcodebuild -scheme Quire build` / `xcodebuild -scheme Quire
-  test` (Xcode 26.5, Swift 6.0, macOS 26 SDK) as of this migration to a native Xcode project;
+- `QuireCore` package tests, the macOS app, and the iOS app all build and test clean
+  (`bundle exec fastlane ci`, Xcode 26.5, Swift 6.0, 26 SDK on both platforms);
   `FoundationModelsProvider` is exercised for compilation and availability-gating only —
-  actual on-device generation needs a physical Mac with Apple Intelligence enabled.
+  actual on-device generation needs a physical device with Apple Intelligence enabled.
+- `SearchIndexStore` (`QuireDocuments`) protects the one piece of shared mutable state
+  touched off the main actor — see `docs/adr/0003-concurrency.md` for the GCD design
+  (`DispatchGroup` parallel warm-load, serial `OperationQueue` background indexing) and
+  the Thread Sanitizer proof (`fastlane core` runs the package suite under
+  `--sanitize=thread`).
+- Light and dark appearance are both tuned (`QuireDesignTokens`, AA-contrast tested in
+  both); the app follows the system appearance, nothing forces dark mode anymore.
 - Restyling re-parses the whole document on each edit. That's fine for essays; long books would
   want incremental, paragraph-scoped styling.
-- Only the dark appearance is tuned (`.preferredColorScheme(.dark)`). Light tokens mirror the
-  same roles but haven't been built yet.
 - The sidebar uses a native `List` to get keyboard navigation for free, so the selection highlight
   follows the system style rather than exactly matching the design's row color.
 - The title is a separate field above the body, not inside the scroll view, so it doesn't scroll

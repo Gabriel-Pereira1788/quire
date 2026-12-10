@@ -21,7 +21,7 @@ sem copiá-la, em UIKit com View Code.
   um Interactor/Presenter duplicaria esse trabalho. Reavaliar se uma feature nova precisar
   de fluxo com vários passos.
 - **iOS mínimo 26**, igual ao macOS, para usar `FoundationModels` sem checagens de versão.
-- **Tema escuro fixo**, como no macOS, a partir dos mesmos tokens de design.
+- **Claro e escuro**, como no macOS, a partir dos mesmos tokens de design, testados contra AA.
 
 ## Consequências
 
