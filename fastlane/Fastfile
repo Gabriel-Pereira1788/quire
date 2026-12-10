@@ -35,9 +35,9 @@ lane :verify_project do
   sh("cd .. && git checkout -- Quire.xcodeproj/xcshareddata 2>/dev/null || true")
 end
 
-desc "Unit tests of the shared Swift package"
+desc "Unit tests of the shared Swift package, with Thread Sanitizer on (docs/adr/0003-concurrency.md)"
 lane :core do
-  sh("cd ../Packages/QuireCore && swift test --parallel", log: true)
+  sh("cd ../Packages/QuireCore && swift test --parallel --sanitize=thread", log: true)
 end
 
 desc "macOS app tests"
