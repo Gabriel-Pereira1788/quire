@@ -3,6 +3,7 @@ import UIKit
 #else
 import AppKit
 #endif
+import os
 
 /// Live Markdown styling for the editor.
 ///
@@ -11,7 +12,12 @@ import AppKit
 /// what the user typed. Syntax marks are dimmed rather than hidden, and
 /// heading/list marks hang into the left margin so the text column stays aligned.
 @MainActor public enum MarkdownStyler {
-
+    /// `style(_:)` runs on every keystroke (`textViewDidChange`), re-scanning the whole
+    /// document with seven regex passes — the one hot path in the editor where an
+    /// accidental O(n²) step would show up first as typing lag. Signposts let Instruments
+    /// (Time Profiler / os_signpost template) show exactly which pass grew, instead of a
+    /// single opaque "styling" bucket.
+    private static let signposter = OSSignposter(subsystem: "com.quire.editor", category: "MarkdownStyler")
     private static let heading = makeRegex(#"^(#{1,6})([ \t]+)(.*)$"#, options: .anchorsMatchLines)
     private static let bold = makeRegex(#"(\*\*|__)(?=\S)(.+?)(?<=\S)\1"#)
     private static let italic = makeRegex(#"(?<![\*\w])([\*_])(?![\s\*_])(.+?)(?<=\S)\1(?![\*\w])"#)
@@ -41,18 +47,26 @@ import AppKit
     }
 
     public static func style(_ storage: NSTextStorage) {
+        let state = signposter.beginInterval("style", id: signposter.makeSignpostID())
+        defer { signposter.endInterval("style", state) }
         let full = NSRange(location: 0, length: storage.length)
         let text = storage.string as NSString
         storage.beginEditing()
         storage.setAttributes(baseAttributes, range: full)
-        styleHeading(storage, text: text, full: full)
-        styleListItem(storage, text: text, full: full)
-        styleQuote(storage, text: text, full: full)
-        styleBold(storage, text: text, full: full)
-        styleItalic(storage, text: text, full: full)
-        styleCode(storage, text: text, full: full)
-        styleLink(storage, text: text, full: full)
+        signpost("heading") { styleHeading(storage, text: text, full: full) }
+        signpost("listItem") { styleListItem(storage, text: text, full: full) }
+        signpost("quote") { styleQuote(storage, text: text, full: full) }
+        signpost("bold") { styleBold(storage, text: text, full: full) }
+        signpost("italic") { styleItalic(storage, text: text, full: full) }
+        signpost("code") { styleCode(storage, text: text, full: full) }
+        signpost("link") { styleLink(storage, text: text, full: full) }
         storage.endEditing()
+    }
+
+    private static func signpost(_ name: StaticString, _ body: () -> Void) {
+        let state = signposter.beginInterval(name, id: signposter.makeSignpostID())
+        body()
+        signposter.endInterval(name, state)
     }
 
     private static func styleHeading(_ storage: NSTextStorage, text: NSString, full: NSRange) {
