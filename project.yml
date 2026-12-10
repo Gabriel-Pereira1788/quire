@@ -17,6 +17,9 @@ settings:
 packages:
   QuireCore:
     path: Packages/QuireCore
+  SnapshotTesting:
+    url: https://github.com/pointfreeco/swift-snapshot-testing
+    from: 1.19.7
 
 targets:
   Quire:
@@ -147,6 +150,8 @@ targets:
       - path: Tests/QuireiOSTests
     dependencies:
       - target: QuireiOS
+      - package: SnapshotTesting
+        product: SnapshotTesting
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
