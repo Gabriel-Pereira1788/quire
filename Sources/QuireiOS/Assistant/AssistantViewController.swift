@@ -22,6 +22,7 @@ final class AssistantViewController: UIViewController {
     private let banner = NoticeBannerView()
     private let status = AssistantStatusView()
     private let composer = ComposerView()
+    private let usageRing = UsageRingView()
     private var rendered: [ChatMessage] = []
     private var cancellables = Set<AnyCancellable>()
 
@@ -67,6 +68,8 @@ final class AssistantViewController: UIViewController {
         }
         navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: close)
         navigationItem.rightBarButtonItem?.accessibilityIdentifier = "assistant.close"
+        usageRing.addAction(UIAction { [weak self] _ in self?.showUsage() }, for: .primaryActionTriggered)
+        navigationItem.rightBarButtonItems?.append(UIBarButtonItem(customView: usageRing))
         let clear = UIAction(image: UIImage(systemName: "trash")) { [weak self] _ in self?.assistant.clear() }
         navigationItem.leftBarButtonItem = UIBarButtonItem(primaryAction: clear)
         navigationItem.leftBarButtonItem?.accessibilityLabel = "Limpar conversa"
@@ -119,6 +122,7 @@ final class AssistantViewController: UIViewController {
                                               isOnline: connectivity.isOnline))
         navigationItem.subtitle = subtitleText
         status.update(isWorking: assistant.isWorking, error: assistant.lastError)
+        usageRing.update(assistant.usage)
         if composer.text != assistant.draft { composer.text = assistant.draft }
         composer.update(quote: assistant.pendingQuote, working: assistant.isWorking)
         if tableView.backgroundView == nil && assistant.messages.isEmpty { tableView.backgroundView = makeEmptyState() }
@@ -129,6 +133,14 @@ final class AssistantViewController: UIViewController {
         tableView.backgroundView = rendered.isEmpty ? makeEmptyState() : nil
         guard !rendered.isEmpty else { return }
         tableView.scrollToRow(at: IndexPath(row: rendered.count - 1, section: 0), at: .bottom, animated: true)
+    }
+
+    private func showUsage() {
+        guard let usage = usageRing.usage else { return }
+        let alert = UIAlertController(title: "Plano do Claude", message: UsageRingView.details(for: usage),
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
     }
 
     private func makeEmptyState() -> UIView {

@@ -1,9 +1,11 @@
 // Composition root: the only place that knows the concrete stores and settings.
 
 import Foundation
+import QuireDomain
 import QuireAssistant
 import QuireDocuments
 import QuirePersistence
+import QuireRelay
 import QuireSettings
 import QuireSync
 import UIKit
@@ -25,7 +27,8 @@ final class AppEnvironment {
         let repository = DocumentRepository(directory: directory)
         library = DocumentListViewModel(documents: repository)
         assistant = AssistantViewModel(configuration: settings,
-                                       conversations: ConversationRepository(directory: directory))
+                                       conversations: ConversationRepository(directory: directory),
+                                       remoteClaude: syncs ? Self.macClaude() : nil)
         let device = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
         sync = syncs ? SyncController(library: library, directory: repository.directory, deviceName: device) : nil
         sync?.apply()
@@ -33,6 +36,16 @@ final class AppEnvironment {
 }
 
 extension AppEnvironment {
+    /// The Mac's Claude Code through quire-api, built fresh for each provider reload.
+    static func macClaude() -> (() -> AIProvider?)? {
+        guard let base = SyncController.bundledBaseURL() else { return nil }
+        return {
+            let keys = SyncController.defaultKeys()
+            return RemoteClaudeProvider(baseURL: base, tokens: SessionTokens(api: SyncAPIClient(baseURL: base), keys: keys),
+                                        keys: keys)
+        }
+    }
+
     /// Isolated storage and demo mode, so UI tests are deterministic and offline.
     static func makeUITesting() -> AppEnvironment {
         let suite = "quire.uitesting.\(UUID().uuidString)"

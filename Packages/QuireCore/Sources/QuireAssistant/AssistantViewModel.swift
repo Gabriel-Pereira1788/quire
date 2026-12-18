@@ -21,10 +21,12 @@ public final class AssistantViewModel: ObservableObject {
     private var documentID: UUID?
     private var task: Task<Void, Never>?
 
+    /// `remoteClaude` (iOS) reaches the Mac's Claude Code through the relay.
     public init(configuration: any AIConfiguration,
                 conversations: any ConversationStoring,
+                remoteClaude: (() -> AIProvider?)? = nil,
                 makeProvider: (() -> AIProvider)? = nil) {
-        let factory = AIAdapterFactory(configuration: configuration)
+        let factory = AIAdapterFactory(configuration: configuration, remoteClaude: remoteClaude)
         let make = makeProvider ?? { factory.make() }
         self.configuration = configuration
         self.conversations = conversations
@@ -41,10 +43,14 @@ public final class AssistantViewModel: ObservableObject {
         case .demo:
             return "O modo demonstração está ativado em Ajustes (⌘,)."
         case .claudeCode:
+            #if os(iOS)
+            return "O Claude Code do Mac precisa do servidor do Quire, e este build não tem um configurado."
+            #else
             let path = configuration.claudePath?.trimmingCharacters(in: .whitespaces) ?? ""
             return path.isEmpty
                 ? "O caminho do Claude Code não está configurado. Informe-o em Ajustes (⌘,)."
                 : "O Claude Code não foi encontrado em \(path). Confira o caminho em Ajustes (⌘,)."
+            #endif
         case .online:
             return "Nenhuma chave de API do OpenRouter está configurada. Adicione uma em Ajustes (⌘,)."
         case .onDevice:
@@ -54,6 +60,12 @@ public final class AssistantViewModel: ObservableObject {
             return "Não há chave do OpenRouter e a IA no aparelho (Apple Intelligence) não está disponível neste Mac. "
                 + "Adicione uma chave ou ative a Apple Intelligence em Ajustes (⌘,)."
         }
+    }
+
+    /// Usage spent elsewhere on the same plan (the iPhone through this Mac), so the ring
+    /// shows what is really left.
+    public func record(usage: AIUsage) {
+        self.usage = usage
     }
 
     public func reloadProvider() {

@@ -19,6 +19,8 @@ final class AppCoordinator: ObservableObject {
     let editor = EditorViewModel()
     /// `nil` when documents don't live in a real folder (tests, previews).
     let sync: SyncController?
+    /// Answers the iPhone's assistant with this Mac's Claude Code. `nil` with `sync`.
+    let relay: MacRelay?
 
     @Published var assistantVisible: Bool = UserDefaults.standard.object(forKey: "ui.assistantVisible") as? Bool ?? true {
         didSet { UserDefaults.standard.set(assistantVisible, forKey: "ui.assistantVisible") }
@@ -48,8 +50,10 @@ final class AppCoordinator: ObservableObject {
         assistant = AssistantViewModel(configuration: settings, conversations: conversations)
         if let repository = documents as? DocumentRepository {
             sync = SyncController(library: store, directory: repository.directory, deviceName: "Mac")
+            relay = MacRelay(settings: settings)
         } else {
             sync = nil
+            relay = nil
         }
         // Forward nested module changes so views observing the coordinator refresh.
         store.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
@@ -68,6 +72,12 @@ final class AppCoordinator: ObservableObject {
                 .sink { [weak sync] _ in sync?.appBecameActive() }
                 .store(in: &bag)
             sync.apply()
+        }
+        if let relay {
+            // One plan, one ring: what the iPhone spends shows here, and the reverse.
+            relay.onUsage = { [weak assistant] in assistant?.record(usage: $0) }
+            assistant.$usage.sink { [weak relay] in relay?.report($0) }.store(in: &bag)
+            relay.apply()
         }
     }
 

@@ -16,6 +16,8 @@ extension AssistantViewModel {
         case .emptyReply?: reason = "O modelo devolveu uma resposta vazia. Tente de novo ou troque o modelo em Ajustes."
         case .badResponse?: reason = "A resposta parou no meio."
         case .transport(let detail)?: reason = "A conexão falhou" + suffix(detail)
+        case .unavailable(let detail)?: reason = detail
+        case .remote(let detail)?: reason = "O Claude no Mac recusou o pedido" + suffix(detail)
         case nil: reason = "Algo deu errado."
         }
         return reason + " Nada foi alterado no seu texto."

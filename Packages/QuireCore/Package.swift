@@ -14,7 +14,8 @@ let package = Package(
         .library(name: "QuireDesignTokens", targets: ["QuireDesignTokens"]),
         .library(name: "QuirePersistence", targets: ["QuirePersistence"]),
         .library(name: "QuireReview", targets: ["QuireReview"]),
-        .library(name: "QuireSync", targets: ["QuireSync"])
+        .library(name: "QuireSync", targets: ["QuireSync"]),
+        .library(name: "QuireRelay", targets: ["QuireRelay"])
     ],
     targets: [
         .target(name: "QuireAI", dependencies: ["QuireDomain"]),
@@ -36,6 +37,8 @@ let package = Package(
         .target(name: "QuireReview"),
         .testTarget(name: "QuireReviewTests", dependencies: ["QuireReview"]),
         .target(name: "QuireSync", dependencies: ["QuireDomain", "QuireDocuments", "QuirePersistence"]),
-        .testTarget(name: "QuireSyncTests", dependencies: ["QuireSync"])
+        .testTarget(name: "QuireSyncTests", dependencies: ["QuireSync"]),
+        .target(name: "QuireRelay", dependencies: ["QuireDomain", "QuireSync"]),
+        .testTarget(name: "QuireRelayTests", dependencies: ["QuireRelay", "QuireSync"])
     ]
 )

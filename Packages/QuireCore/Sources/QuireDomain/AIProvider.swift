@@ -17,6 +17,11 @@ public enum AIError: LocalizedError {
     case badResponse
     case emptyReply(String)
     case transport(String)
+    /// The provider can't be reached right now (the Mac is off, no network). The only error
+    /// after which another provider may answer instead.
+    case unavailable(String)
+    /// The provider was reached and refused, with its own explanation (e.g. a plan limit).
+    case remote(String)
 
     public var errorDescription: String? {
         switch self {
@@ -25,6 +30,8 @@ public enum AIError: LocalizedError {
         case .badResponse: return "Não foi possível ler a resposta do provedor."
         case .emptyReply: return "O provedor devolveu uma resposta vazia."
         case .transport(let msg): return msg
+        case .unavailable(let msg): return msg
+        case .remote(let msg): return msg
         }
     }
 }

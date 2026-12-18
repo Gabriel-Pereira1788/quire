@@ -25,6 +25,8 @@ enum Theme {
         static let userBubble = UIColor(Palette.userBubble)
         static let fieldBorder = UIColor(Palette.fieldBorder)
         static let error = UIColor(Palette.error)
+        static let available = UIColor(Palette.available)
+        static let claude = UIColor(Palette.claude)
         static let removed = UIColor(Palette.removed)
         static let removedFill = UIColor(Palette.removedFill)
         static let inserted = UIColor(Palette.inserted)

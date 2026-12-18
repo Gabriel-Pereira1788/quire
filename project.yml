@@ -53,6 +53,8 @@ targets:
         product: QuireReview
       - package: QuireCore
         product: QuireSync
+      - package: QuireCore
+        product: QuireRelay
     info:
       path: Sources/Quire/Info.plist
       properties:
@@ -129,6 +131,8 @@ targets:
         product: QuireSettings
       - package: QuireCore
         product: QuireSync
+      - package: QuireCore
+        product: QuireRelay
     entitlements:
       path: Sources/QuireiOS/QuireiOS.entitlements
       properties:

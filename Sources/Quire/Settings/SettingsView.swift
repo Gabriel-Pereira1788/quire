@@ -16,6 +16,7 @@ struct SettingsView: View {
             card { engines }
             card { claudeCode }
             if let sync = model.sync { card { SyncSettingsCard(sync: sync) } }
+            if let relay = model.relay { card { RelaySettingsCard(relay: relay) } }
             card { credentials }
             privacy
             actions

@@ -1,25 +1,25 @@
 import Foundation
 
-/// Which engine answers AI requests. `automatic` prefers Claude Code when it is set up
-/// on this Mac, then a configured online provider, then an available on-device model,
-/// then demo mode.
+/// Which engine answers AI requests. `automatic` prefers Claude Code — the one set up on
+/// this Mac, or on iOS the person's Mac through the relay — then a configured online
+/// provider, then an available on-device model, then demo mode.
 public enum AIEngine: String, CaseIterable, Codable, Identifiable, Sendable {
     case automatic, claudeCode, online, onDevice, demo
     public var id: String { rawValue }
 
-    /// The engines this platform can run. Claude Code is a command-line tool: Mac only.
-    public static var available: [AIEngine] {
-        #if os(macOS)
-        allCases
-        #else
-        allCases.filter { $0 != .claudeCode }
-        #endif
-    }
+    /// Every engine runs on both platforms. Claude Code is a command-line tool, so on iOS
+    /// it is the Mac's: the request goes through quire-api to the `claude` logged in there.
+    public static var available: [AIEngine] { allCases }
 
     public var title: String {
         switch self {
         case .automatic: return "Automático"
-        case .claudeCode: return "Claude Code neste Mac"
+        case .claudeCode:
+            #if os(macOS)
+            return "Claude Code neste Mac"
+            #else
+            return "Claude Code do Mac"
+            #endif
         case .online: return "Online com chave própria"
         case .onDevice: return "IA no aparelho"
         case .demo: return "Modo demonstração"
@@ -32,9 +32,14 @@ public enum AIEngine: String, CaseIterable, Codable, Identifiable, Sendable {
             #if os(macOS)
             return "Usa o Claude Code quando está configurado, depois sua chave, a IA no aparelho e, por fim, o modo demonstração."
             #else
-            return "Usa sua chave quando há uma, depois a IA no aparelho e, por fim, o modo demonstração."
+            return "Usa o Claude Code do seu Mac quando ele está conectado, depois sua chave, a IA no aparelho e, por fim, o modo demonstração."
             #endif
-        case .claudeCode: return "Usa o claude instalado aqui, com o seu login e o seu plano. Sem chave de API."
+        case .claudeCode:
+            #if os(macOS)
+            return "Usa o claude instalado aqui, com o seu login e o seu plano. Sem chave de API."
+            #else
+            return "Usa o Claude Code do seu Mac, com o login e o plano de lá. O Mac precisa estar ligado, com o Quire aberto."
+            #endif
         case .online: return "O trecho vai direto ao provedor da sua chave."
         case .onDevice: return "Funciona sem internet. Respostas mais curtas."
         case .demo: return "Respostas de exemplo. Nada sai do aparelho."
