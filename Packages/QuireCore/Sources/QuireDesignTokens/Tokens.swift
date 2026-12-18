@@ -66,6 +66,8 @@ public enum Q {
         public static let noticeBorder = SwiftUI.Color(Palette.noticeBorder)
         public static let noticeFill = SwiftUI.Color(Palette.noticeFill)
         public static let danger = error
+        public static let available = SwiftUI.Color(Palette.available)
+        public static let claude = SwiftUI.Color(Palette.claude)
         public static let dangerText = error
         public static let dangerFill = SwiftUI.Color(Palette.errorFill)
         public static let dangerBorder = SwiftUI.Color(Palette.errorBorder)

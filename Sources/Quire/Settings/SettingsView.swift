@@ -1,5 +1,6 @@
 // Ajustes de IA: the engine, the key and the model, in plain cards. No account, nothing hidden.
 
+import AppKit
 import QuireAI
 import QuireDesignTokens
 import QuireSettings
@@ -12,6 +13,7 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             card { engines }
+            card { claudeCode }
             card { credentials }
             privacy
             actions
@@ -26,7 +28,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Motor de IA").font(.system(size: 13, weight: .semibold)).padding(.vertical, 10)
             Hairline(color: Q.Color.border)
-            ForEach(AIEngine.allCases) { engine in
+            ForEach(settings.engines) { engine in
                 Button { choose(engine) } label: {
                     HStack(alignment: .top, spacing: 10) {
                         radio(selected: settings.engine == engine)
@@ -64,6 +66,64 @@ struct SettingsView: View {
         }
     }
 
+    private var claudeCode: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            row("Claude Code") {
+                TextField("~/.local/bin/claude", text: $settings.claudePathDraft)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("settings.claudePath")
+                Menu("Detectar") {
+                    let found = settings.detectedClaudePaths
+                    if found.isEmpty { Text("Nenhum claude encontrado nos lugares de costume") }
+                    ForEach(found, id: \.self) { path in Button(path) { settings.claudePathDraft = path } }
+                }
+                .fixedSize()
+                Button("Escolher…") { pick(directories: false) { settings.claudePathDraft = $0 } }
+            }
+            Hairline(color: Q.Color.border)
+            row("Pasta de config.") {
+                TextField("~/.claude (padrão)", text: $settings.claudeConfigDirectoryDraft)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("settings.claudeConfig")
+                Button("Escolher…") { pick(directories: true) { settings.claudeConfigDirectoryDraft = $0 } }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: Q.Space.m) {
+                Text("Equivale ao CLAUDE_CONFIG_DIR: escolhe com qual conta o claude responde "
+                     + "(ex.: ~/.claude-personal). O Claude só responde; não lê nem altera arquivos.")
+                    .font(Q.Font.caption).foregroundStyle(Q.Color.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: Q.Space.m)
+                Button("Testar") { Task { await settings.checkClaude() } }
+                    .disabled(settings.claudeCheck == .checking)
+            }
+            .padding(.leading, 134).padding(.trailing, 14).padding(.bottom, 10)
+            if let check = settings.claudeCheck { claudeCheck(check) }
+        }
+    }
+
+    @ViewBuilder private func claudeCheck(_ check: SettingsViewModel.ClaudeCheck) -> some View {
+        let (icon, text, color): (String, String, Color) = switch check {
+        case .checking: ("hourglass", "Verificando…", Q.Color.textSecondary)
+        case .ok(let account): ("checkmark.circle", "Conectado: \(account)", Q.Color.accent)
+        case .failed(let reason): ("exclamationmark.triangle", reason, Q.Color.notice)
+        }
+        Label(text, systemImage: icon)
+            .font(Q.Font.caption).foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, 134).padding(.trailing, 14).padding(.bottom, 10)
+    }
+
+    private func pick(directories: Bool, _ choose: (String) -> Void) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = !directories
+        panel.canChooseDirectories = directories
+        panel.showsHiddenFiles = true
+        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        choose(url.path.hasPrefix(home) ? "~" + url.path.dropFirst(home.count) : url.path)
+    }
+
     private var privacy: some View {
         HStack(alignment: .top, spacing: Q.Space.m) {
             Image(systemName: "lock").font(.system(size: 13)).padding(.top, 1)
@@ -92,7 +152,11 @@ struct SettingsView: View {
     }
 
     private func summary(_ engine: AIEngine) -> String {
-        engine == .onDevice && !settings.onDeviceAvailable ? "Indisponível neste Mac agora." : engine.summary
+        if engine == .onDevice && !settings.onDeviceAvailable { return "Indisponível neste Mac agora." }
+        if engine == .claudeCode && settings.claudePathDraft.trimmingCharacters(in: .whitespaces).isEmpty {
+            return engine.summary + " Informe o caminho abaixo."
+        }
+        return engine.summary
     }
 
     private func radio(selected: Bool) -> some View {

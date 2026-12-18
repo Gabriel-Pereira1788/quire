@@ -17,9 +17,9 @@ open Quire.xcodeproj           # pick a scheme: Quire (macOS, ⌘R) or QuireiOS 
                                 # ⌘U runs that scheme's tests
 ```
 
-The App Sandbox entitlement is on for macOS (`Sources/Quire/Quire.entitlements`, with
-network-client and user-selected-file access) — this app is meant to ship through the Mac
-App Store; the iOS app targets TestFlight → the App Store the same way.
+The macOS app runs **without the App Sandbox** so the assistant can use the author's own
+Claude Code CLI (ADR 0008) — it is distributed outside the Mac App Store. The iOS app
+targets TestFlight → the App Store.
 Signing is set to Automatic; pick your Team in each target's **Signing & Capabilities**
 tab, and set real bundle identifiers before archiving (`com.quire.Quire` /
 `com.quire.QuireiOS` are placeholders).
@@ -55,8 +55,9 @@ Packages/QuireCore/      shared core: domain, AI providers, assistant, persisten
                          editor styling, diff, settings, design tokens
 ```
 
-- **Documents** live in each app's own sandboxed `Application Support/Quire/Documents/`
-  (on macOS: `~/Library/Containers/com.quire.Quire/Data/Library/Application Support/...`)
+- **Documents** live in each app's own `Application Support/Quire/Documents/`
+  (on macOS: `~/Library/Application Support/Quire/Documents/`; a library left in the old
+  sandbox container is copied there on first launch)
   as plain `.md` files. Conversations sit beside them as `<uuid>.chat.json`. Delete moves
   files to the Trash on macOS; the two apps do not share documents (no App Group yet —
   see [OVERVIEW.md](OVERVIEW.md) §8).

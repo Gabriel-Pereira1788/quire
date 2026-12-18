@@ -72,3 +72,19 @@ final class SystemAISettingsTests: XCTestCase {
         XCTAssertNil(store.key)
     }
 }
+
+final class SystemAISettingsClaudeTests: XCTestCase {
+    func test_claudePathAndConfig_roundTripAndBlankClears() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
+        let sut = SystemAISettings(defaults: defaults, environment: [:])
+
+        sut.claudePath = " /Users/me/.local/bin/claude "
+        sut.claudeConfigDirectory = "~/.claude-personal"
+
+        XCTAssertEqual(sut.claudePath, "/Users/me/.local/bin/claude")
+        XCTAssertEqual(sut.claudeConfigDirectory, "~/.claude-personal")
+
+        sut.claudePath = "  "
+        XCTAssertNil(sut.claudePath)
+    }
+}

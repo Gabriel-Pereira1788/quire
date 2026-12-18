@@ -11,6 +11,9 @@ public final class AssistantViewModel: ObservableObject {
     @Published public private(set) var isWorking = false
     @Published public var lastError: String?
     @Published public private(set) var provider: AIProvider
+    /// What the provider last reported about its budget (Claude Code's plan limits).
+    /// `nil` for providers that don't report it — the assistant then shows no ring.
+    @Published public private(set) var usage: AIUsage?
 
     private let conversations: any ConversationStoring
     private let configuration: any AIConfiguration
@@ -37,6 +40,11 @@ public final class AssistantViewModel: ObservableObject {
         switch configuration.engine {
         case .demo:
             return "O modo demonstração está ativado em Ajustes (⌘,)."
+        case .claudeCode:
+            let path = configuration.claudePath?.trimmingCharacters(in: .whitespaces) ?? ""
+            return path.isEmpty
+                ? "O caminho do Claude Code não está configurado. Informe-o em Ajustes (⌘,)."
+                : "O Claude Code não foi encontrado em \(path). Confira o caminho em Ajustes (⌘,)."
         case .online:
             return "Nenhuma chave de API do OpenRouter está configurada. Adicione uma em Ajustes (⌘,)."
         case .onDevice:
@@ -48,7 +56,10 @@ public final class AssistantViewModel: ObservableObject {
         }
     }
 
-    public func reloadProvider() { provider = makeProvider() }
+    public func reloadProvider() {
+        provider = makeProvider()
+        if !(provider is AIUsageReporting) { usage = nil }
+    }
 
     // MARK: Document binding
 
@@ -94,7 +105,7 @@ public final class AssistantViewModel: ObservableObject {
         run {
             let history = self.history(upToLast: 12)
             let prompt = Prompts.chat(question: question, quote: quote, title: title, body: body)
-            let reply = try await self.provider.complete(system: Prompts.system, messages: history + [AIMessage(role: .user, content: prompt)])
+            let reply = try await self.complete(system: Prompts.system, messages: history + [AIMessage(role: .user, content: prompt)])
             self.appendReply(reply, body: body)
         }
     }
@@ -106,7 +117,7 @@ public final class AssistantViewModel: ObservableObject {
     public func develop(passage: String, title: String, body: String) {
         append(ChatMessage(id: UUID(), role: .user, text: "Ajude-me a desenvolver esta ideia.", quote: passage))
         run {
-            let reply = try await self.provider.complete(system: Prompts.system,
+            let reply = try await self.complete(system: Prompts.system,
                 messages: [AIMessage(role: .user, content: Prompts.develop(passage: passage, title: title, body: body))])
             self.append(ChatMessage(id: UUID(), role: .assistant, text: reply, isDemo: self.provider.isDemo))
         }
@@ -116,7 +127,7 @@ public final class AssistantViewModel: ObservableObject {
     public func improve(passage: String, range: NSRange, title: String, body: String, completion: ((Proposal) -> Void)? = nil) {
         append(ChatMessage(id: UUID(), role: .user, text: "Melhore a redação deste trecho.", quote: passage))
         run {
-            let raw = try await self.provider.complete(system: Prompts.system,
+            let raw = try await self.complete(system: Prompts.system,
                 messages: [AIMessage(role: .user, content: Prompts.improve(passage: passage, title: title, body: body))])
             guard let rev = Prompts.parseRevision(raw) else {
                 self.append(ChatMessage(id: UUID(), role: .assistant, text: raw, isDemo: self.provider.isDemo))
@@ -147,6 +158,16 @@ public final class AssistantViewModel: ObservableObject {
     }
 
     // MARK: Private
+
+    /// Every request goes through here so a provider that reports usage updates the ring.
+    private func complete(system: String, messages: [AIMessage]) async throws -> String {
+        guard let reporting = provider as? AIUsageReporting else {
+            return try await provider.complete(system: system, messages: messages)
+        }
+        let (reply, usage) = try await reporting.completeReportingUsage(system: system, messages: messages)
+        if let usage { self.usage = usage }
+        return reply
+    }
 
     private func run(_ work: @escaping @MainActor () async throws -> Void) {
         task?.cancel()

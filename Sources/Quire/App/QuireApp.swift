@@ -21,6 +21,11 @@ struct QuireApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var model = AppCoordinator()
 
+    init() {
+        // Before the coordinator (and its repositories) first touch the disk.
+        LegacyContainerMigration.run()
+    }
+
     var body: some Scene {
         Window("Quire", id: "main") {
             ContentView()

@@ -22,13 +22,25 @@ public struct AIAdapterFactory {
         switch configuration.engine {
         case .demo:
             return DemoProvider()
+        case .claudeCode:
+            return claudeCodeProvider() ?? DemoProvider()
         case .online:
             return onlineProvider() ?? DemoProvider()
         case .onDevice:
             return onDeviceProvider() ?? DemoProvider()
         case .automatic:
-            return onlineProvider() ?? onDeviceProvider() ?? DemoProvider()
+            return claudeCodeProvider() ?? onlineProvider() ?? onDeviceProvider() ?? DemoProvider()
         }
+    }
+
+    private func claudeCodeProvider() -> AIProvider? {
+        #if os(macOS)
+        guard let path = configuration.claudePath, ClaudeCodeProvider.isUsable(path: path) else { return nil }
+        return ClaudeCodeProvider(executable: URL(fileURLWithPath: ClaudeCodeProvider.expand(path)),
+                                  configDirectory: configuration.claudeConfigDirectory)
+        #else
+        return nil
+        #endif
     }
 
     private func onlineProvider() -> AIProvider? {

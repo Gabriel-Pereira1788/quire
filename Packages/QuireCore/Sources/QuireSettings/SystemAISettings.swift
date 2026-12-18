@@ -23,6 +23,8 @@ public struct KeychainAPIKeyStore: APIKeyStoring {
 public protocol AISettingsStoring: AIConfiguration {
     var engine: AIEngine { get nonmutating set }
     var model: String { get nonmutating set }
+    var claudePath: String? { get nonmutating set }
+    var claudeConfigDirectory: String? { get nonmutating set }
     var isKeyFromEnvironment: Bool { get }
     func setAPIKey(_ key: String?)
 }
@@ -32,6 +34,8 @@ public protocol AISettingsStoring: AIConfiguration {
 public struct SystemAISettings: AISettingsStoring {
     private static let modelKey = "ai.model"
     private static let engineKey = "ai.engine"
+    private static let claudePathKey = "ai.claude.path"
+    private static let claudeConfigKey = "ai.claude.configDirectory"
 
     private let defaults: UserDefaults
     private let keyStore: any APIKeyStoring
@@ -53,6 +57,21 @@ public struct SystemAISettings: AISettingsStoring {
     public var engine: AIEngine {
         get { defaults.string(forKey: Self.engineKey).flatMap(AIEngine.init(rawValue:)) ?? .automatic }
         nonmutating set { defaults.set(newValue.rawValue, forKey: Self.engineKey) }
+    }
+
+    public var claudePath: String? {
+        get { defaults.string(forKey: Self.claudePathKey) }
+        nonmutating set { store(newValue, forKey: Self.claudePathKey) }
+    }
+
+    public var claudeConfigDirectory: String? {
+        get { defaults.string(forKey: Self.claudeConfigKey) }
+        nonmutating set { store(newValue, forKey: Self.claudeConfigKey) }
+    }
+
+    private func store(_ value: String?, forKey key: String) {
+        let trimmed = value?.trimmingCharacters(in: .whitespaces) ?? ""
+        if trimmed.isEmpty { defaults.removeObject(forKey: key) } else { defaults.set(trimmed, forKey: key) }
     }
 
     public var isKeyFromEnvironment: Bool { !(environment["OPENROUTER_API_KEY"] ?? "").isEmpty }

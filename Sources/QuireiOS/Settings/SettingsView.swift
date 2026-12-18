@@ -13,7 +13,7 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section {
-                ForEach(AIEngine.allCases) { engine in
+                ForEach(AIEngine.available) { engine in
                     Button {
                         settings.applyEngine(engine)
                     } label: {

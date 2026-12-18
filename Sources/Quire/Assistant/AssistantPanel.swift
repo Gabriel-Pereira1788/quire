@@ -17,6 +17,11 @@ struct AssistantPanel: View {
             header
             Hairline(color: Q.Color.border)
             conversation
+                .overlay(alignment: .bottomTrailing) {
+                    if let usage = assistant.usage {
+                        UsageRing(usage: usage).padding(Q.Space.m).transition(.opacity)
+                    }
+                }
             Hairline(color: Q.Color.border)
             composer
         }

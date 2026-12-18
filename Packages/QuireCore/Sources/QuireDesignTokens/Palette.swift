@@ -37,6 +37,10 @@ public enum Palette {
     public static let inserted = ColorPair(light: 0x2F4A3D, dark: 0xB7D3C4)
     public static let insertedFill = ColorPair(light: 0xE2ECE6, dark: 0x1F2D26)
     public static let error = ColorPair(light: 0x9B2C2C, dark: 0xE58A8A)
+    /// Budget still available (the usage ring). Green reads as "left to spend" at a glance.
+    public static let available = ColorPair(light: 0x2E8B57, dark: 0x5BC98B)
+    /// Claude's brand terracotta, for its mark only.
+    public static let claude = ColorPair(light: 0xD97757, dark: 0xE08A6C)
     public static let selection = ColorPair(light: 0xCFDDEB, dark: 0x2E4560)
 
     public static let sidebar = ColorPair(light: 0xEFEDE7, dark: 0x1A1917)
