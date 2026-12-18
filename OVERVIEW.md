@@ -17,9 +17,10 @@ Product thesis, in order of priority:
 2. **The AI should help you think, not think for you.** Prompts (`QuireAI/Prompts.swift`)
    are written to prefer questions and observations over rewrites, and to explicitly
    label when a suggestion introduces a new idea vs. improves an existing one.
-3. **Local-first.** Documents are plain `.md` files on disk. No account, no cloud sync
-   between devices (macOS and iOS each keep their own local copy — see §5). AI is
-   optional — the app is fully usable with zero network access (Demo mode).
+3. **Local-first.** Documents are plain `.md` files on disk. No login. Optional sync
+   between Mac and iPhone through `quire-api`, keyed by the iCloud account both devices
+   share (ADR 0009); the disk stays the source of truth. AI is optional — the app is
+   fully usable with zero network access (Demo mode).
 
 ## 2. Features
 
@@ -84,8 +85,14 @@ view layer differs (SwiftUI + AppKit on macOS, UIKit View Code on iOS/iPadOS —
 - **Discard** marks the proposal discarded in the thread and returns focus to the editor.
 
 ### 2.5 Settings
-- **AI engine** picker: Automatic / Online (OpenRouter) / On-device (Apple
-  Intelligence) / Demo mode — takes effect immediately, no separate save step.
+- **AI engine** picker: Automatic / Claude Code (on iOS: the Mac's, ADR 0010) / Online (OpenRouter) /
+  On-device (Apple Intelligence) / Demo mode — takes effect immediately, no separate save step.
+- **Claude Code** section (macOS): path to the `claude` executable (typed, picked, or
+  detected), optional config folder (`CLAUDE_CONFIG_DIR`, picks the account), and
+  "Testar", which shows the logged-in account and plan. The assistant panel shows a ring
+  with what's left of the plan's 5-hour session (ADR 0008).
+- **iPhone** section (macOS): whether this Mac answers the iPhone's assistant with its
+  Claude Code, through quire-api, end-to-end encrypted (ADR 0010).
 - **OpenRouter** section: API key (Keychain, service `app.quire.openrouter`), model id
   (any OpenRouter slug, e.g. `anthropic/claude-sonnet-4.5`; default `openrouter/auto`
   lets OpenRouter's router pick). `OPENROUTER_API_KEY` env var overrides the stored key.
@@ -142,29 +149,34 @@ protocol AIProvider: Sendable {
 ```
 
 Everything above this line (prompts, conversation state, UI) only ever sees the
-protocol. Three concrete adapters today (`Packages/QuireCore/Sources/QuireAI/`):
+protocol. Four concrete adapters today (`Packages/QuireCore/Sources/QuireAI/`):
 
 | Adapter | Engine | Requires | Notes |
 |---|---|---|---|
+| `ClaudeCodeProvider` | Claude Code (macOS) | `claude` CLI logged in | One `claude -p --output-format stream-json --tools ""` run per request, Quire's system prompt, scratch cwd, no user settings. Reports plan usage (`AIUsageReporting`). |
+| `RemoteClaudeProvider` (`QuireRelay`) | Claude Code (iOS) | the Mac online with Quire open | Sends the request AES-GCM-sealed through quire-api to the Mac's `RelayHost`, which runs `ClaudeCodeProvider` there. Injected into the factory (`remoteClaude`). |
 | `OpenRouterProvider` | Online | OpenRouter API key | POST `https://openrouter.ai/api/v1/chat/completions`, OpenAI-compatible request/response; takes an injected `URLSession` for testing. |
 | `FoundationModelsProvider` | On-device | macOS/iOS 26+, Apple Intelligence enabled | Wraps `FoundationModels.LanguageModelSession`; gated by `SystemLanguageModel.default.availability`. |
 | `DemoProvider` | Demo | nothing | Offline, deterministic: mechanical text cleanup for "Improve", plain "I can't do this without a model" otherwise. Never silently fakes a real answer. |
 
 `AIAdapterFactory`, constructed with an `AIConfiguration` (+ an injectable `URLSession`
 and on-device-availability closure, for testing), picks one in `make()`:
-- `.automatic` → online if a key is set, else on-device if available, else demo.
-- `.online` / `.onDevice` / `.demo` → that one specifically, falling back to Demo if
+- `.automatic` → Claude Code if its path is set and executable, else online if a key is
+  set, else on-device if available, else demo. On iOS it tries the Mac's Claude Code first
+  and falls back to the key or on-device model only when the Mac can't be reached
+  (`FallbackProvider`), never to demo.
+- `.claudeCode` / `.online` / `.onDevice` / `.demo` → that one specifically, falling back to Demo if
   the forced choice isn't actually usable — never a hard failure, always an honest
   fallback plus a specific explanation of *why* in the UI.
 
-Adding a fourth engine = one new `AIProvider` conformance in `QuireAI` + one branch in
+Adding another engine = one new `AIProvider` conformance in `QuireAI` + one branch in
 the factory. No app-level changes on either platform.
 
 ## 5. Data & storage
 
-Plain files, no database, no cloud, **not shared between the two apps** (no App Group
-configured — a document created on the Mac does not appear on iOS and vice versa; this
-is a known gap, see §8):
+Plain files on each device. With sync on (Ajustes → Sincronização), documents and
+folders also go to `quire-api` and come down on the other device (`QuireSync`, ADR 0009;
+state in `sync.json`, a full backup in `Quire/Backups/` before the first sync):
 
 ```
 <app's Application Support container>/Quire/Documents/
@@ -173,7 +185,8 @@ is a known gap, see §8):
   <uuid>.chat.json         — that document's assistant conversation
 ```
 
-- macOS container (App Sandbox on): `~/Library/Containers/com.quire.Quire/Data/Library/Application Support/Quire/Documents/`.
+- macOS (no App Sandbox): `~/Library/Application Support/Quire/Documents/`. A library left
+  in the old sandbox container is copied there once (`LegacyContainerMigration`).
 - iOS container: the app's own sandboxed `Application Support` directory (bundle id `com.quire.QuireiOS`).
 - `index.json` is rewritten atomically on every structural change. Dates are ISO 8601.
   Encoding/decoding lives entirely in `DocumentRepository`/`ConversationRepository`
@@ -189,9 +202,9 @@ is a known gap, see §8):
   [XcodeGen](https://github.com/yonaskolb/XcodeGen) — regenerate with `xcodegen generate`
   after editing `project.yml`; CI fails if the committed `.xcodeproj` is stale (ADR 0002).
 - Deployment target **26.0** on both platforms, Swift 6.0, strict concurrency on.
-- **App Sandbox is on** for macOS (`Sources/Quire/Quire.entitlements`): app-sandbox,
-  network.client (OpenRouter calls), files.user-selected.read-write — mandatory for Mac
-  App Store submission, verified working end-to-end.
+- **App Sandbox is off** for macOS (ADR 0008): a sandboxed app's child processes inherit
+  the sandbox, and Claude Code then can't read its login or config. Consequence: the Mac
+  app ships outside the Mac App Store (Developer ID + notarization).
 - Code signing is `Automatic`; **Team and bundle identifiers are still placeholders**
   (`com.quire.Quire`, `com.quire.QuireiOS`) — both must be set to real, App Store
   Connect–registered values before archiving for submission.
@@ -227,9 +240,9 @@ the `FormattingBar` and the assistant's suggestion list (`SuggestionList`/`Sugge
 
 - **Not yet submitted anywhere** — signing Team, bundle identifiers, app icon and App
   Store Connect listings are all still placeholder/missing on both platforms (§6).
-- **No sync between the two apps** — each keeps an independent local document store
-  (§5). Adding one means an App Group (or a real sync backend), which doesn't exist yet
-  and isn't a small addition.
+- **Sync is partial** — documents and folders sync (ADR 0009); assistant conversations
+  and deletions don't yet, and there is no real-time push (it polls every minute and on
+  returning to the app). The API must be hosted (HTTPS) before a real iPhone can reach it.
 - Responses are not streamed — a full reply appears at once behind a thinking
   indicator, not token-by-token.
 - No version history beyond the OS undo stack (macOS) / standard edit menu (iOS).
