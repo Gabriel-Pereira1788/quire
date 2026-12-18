@@ -40,6 +40,7 @@
 		5FE089C39239BD02075CE031 /* test_render_pad.pad.png in Resources */ = {isa = PBXBuildFile; fileRef = 4BC7086509426216B6AED79C /* test_render_pad.pad.png */; };
 		619FADE287E7D3D3CB57AD11 /* QuireAssistant in Frameworks */ = {isa = PBXBuildFile; productRef = BC4BAD683656E33915FB56E4 /* QuireAssistant */; };
 		684FD1801C930AB22DE58FE4 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4636F5D8C4B644298CF2700 /* AppCoordinator.swift */; };
+		685310C11E357C631D8B70E4 /* SyncSettingsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9FA0FEB9B97A4CE1FF704C /* SyncSettingsCard.swift */; };
 		688DBCD88714C48CBDDAF12F /* SelectionActionShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D96435ACB983935F1D74F590 /* SelectionActionShortcutTests.swift */; };
 		6A42C2DF21AA52BBCF106452 /* QuireDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 6221681A1732C653B167E7CC /* QuireDomain */; };
 		6BB30097E6563BF11839EDA4 /* ComposerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3296E85AF1CBE9EE600BBAC4 /* ComposerView.swift */; };
@@ -69,6 +70,7 @@
 		BA7E3ED2B235DB3FC0290E7B /* DiffRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB4C43ED614D7325322A5ECD /* DiffRenderer.swift */; };
 		BC28526D1C5F0A0125BEF251 /* MessageCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 820CE80D56B52AF24E2C0B49 /* MessageCell.swift */; };
 		BFF5C3B18EBE508FF0375123 /* EditorTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18D0915B2DFE73F2679733D /* EditorTextView.swift */; };
+		C19B2AD299F38C1156D1584C /* QuireSync in Frameworks */ = {isa = PBXBuildFile; productRef = 4AC183E802E11B04B11F2462 /* QuireSync */; };
 		C1F64819EBEC15642A46022F /* SuggestionFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 680E5E82EC792CA68AE6F52F /* SuggestionFlowTests.swift */; };
 		C2AB8683473276E547B885F2 /* NoticeBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 102A7C4D08898AFCFFDB180F /* NoticeBannerView.swift */; };
 		C4CEA081563BCC8AFCB0B306 /* ProposalCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 930B639EFF7D4A7C24121985 /* ProposalCard.swift */; };
@@ -99,6 +101,7 @@
 		F39606625AC915252A742D46 /* EditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EEE4A53B8C19D6529B54B31 /* EditorViewController.swift */; };
 		F85397CB75EBE1400339BB94 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B206099ADFAEA34BA028156 /* AppCoordinator.swift */; };
 		F8DA43CF422CF6E2F9E529AE /* SelectionAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 699D95AF03F8976E7587EBB9 /* SelectionAction.swift */; };
+		F8EC9D0A3EB1DABDE96B22AD /* QuireSync in Frameworks */ = {isa = PBXBuildFile; productRef = 0B43D64AEFDCB0E4F769CDF2 /* QuireSync */; };
 		F9C2023C3C6E142C357C82DF /* DiffRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B419614FCFD3213BE1FB66 /* DiffRendererTests.swift */; };
 		FD1ACB0718D2EB1832D74138 /* EditorSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AFE169C62B4C3692A200AB1 /* EditorSelection.swift */; };
 		FDB1DA6FB8B89FC5E65204E9 /* MarkdownTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43C558B1FD3CC406A113A225 /* MarkdownTextView.swift */; };
@@ -140,6 +143,7 @@
 		13BEA34F928B98CE796A71C7 /* EditorScalingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorScalingTests.swift; sourceTree = "<group>"; };
 		19E3883C05EDFFB928A8918D /* AppCoordinator+Editor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppCoordinator+Editor.swift"; sourceTree = "<group>"; };
 		1BE19B31CB383BC4C17906AC /* EditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorView.swift; sourceTree = "<group>"; };
+		23483CB6DE0156705A6B95F0 /* QuireiOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuireiOS.entitlements; sourceTree = "<group>"; };
 		2C10AC98DFB7C61C6EC1DE08 /* AssistantNoticeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantNoticeTests.swift; sourceTree = "<group>"; };
 		3296E85AF1CBE9EE600BBAC4 /* ComposerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerView.swift; sourceTree = "<group>"; };
 		34ABE37C4A4B197374C118BA /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -156,6 +160,7 @@
 		509354CD600BEE1053B8E0E8 /* SuggestionFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionFlow.swift; sourceTree = "<group>"; };
 		524387F164A12C2DA59B6B91 /* AssistantViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantViewController.swift; sourceTree = "<group>"; };
 		5502F705AAA38E9866FA70BF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		5A9FA0FEB9B97A4CE1FF704C /* SyncSettingsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSettingsCard.swift; sourceTree = "<group>"; };
 		5AFB1E4F9BB7D60066A63958 /* MainHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainHeader.swift; sourceTree = "<group>"; };
 		62D18C74B7F90289C67754C4 /* AppCoordinator+Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppCoordinator+Library.swift"; sourceTree = "<group>"; };
 		6645533BEB8F143A22CE2F1D /* DocumentRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentRow.swift; sourceTree = "<group>"; };
@@ -240,6 +245,7 @@
 				F063C1BEC67D19A033619D39 /* QuirePersistence in Frameworks */,
 				980B1FAF446279F1D543347C /* QuireReview in Frameworks */,
 				991C834845BF5992BF8751B3 /* QuireSettings in Frameworks */,
+				F8EC9D0A3EB1DABDE96B22AD /* QuireSync in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -256,6 +262,7 @@
 				CA2A93861C2B92CF982A3ADC /* QuireDesignTokens in Frameworks */,
 				EF9DB8D41A00BF6BDA2E6206 /* QuirePersistence in Frameworks */,
 				DF3DDD845801BDE42DE691EE /* QuireReview in Frameworks */,
+				C19B2AD299F38C1156D1584C /* QuireSync in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -452,6 +459,7 @@
 			isa = PBXGroup;
 			children = (
 				F8FD110D86A533EF257594E7 /* SettingsView.swift */,
+				5A9FA0FEB9B97A4CE1FF704C /* SyncSettingsCard.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -492,6 +500,7 @@
 			isa = PBXGroup;
 			children = (
 				DE29D942F1961295C47A0020 /* Assets.xcassets */,
+				23483CB6DE0156705A6B95F0 /* QuireiOS.entitlements */,
 				85660D65F31F454EFB14E582 /* App */,
 				A138CEDEEB05BD75D0CAD07C /* Assistant */,
 				ACA619702D568EA2C7A0C368 /* Editor */,
@@ -598,6 +607,7 @@
 				399C8BF5A790E804130F29C1 /* QuirePersistence */,
 				C8A4D92FCCABF8FE1969CC6D /* QuireReview */,
 				9FA67284715A8275338A591F /* QuireSettings */,
+				0B43D64AEFDCB0E4F769CDF2 /* QuireSync */,
 			);
 			productName = QuireiOS;
 			productReference = 3810191D99996A2ECAF18665 /* QuireiOS.app */;
@@ -665,6 +675,7 @@
 				39E17FFC195BE6486C941B67 /* QuireDesignTokens */,
 				96E9A86A380BBFCDA6D6E0B4 /* QuirePersistence */,
 				F13F0B4B7FE8DEBC3E7EA947 /* QuireReview */,
+				4AC183E802E11B04B11F2462 /* QuireSync */,
 			);
 			productName = Quire;
 			productReference = FDF232EFA3AE3D93C15B8218 /* Quire.app */;
@@ -680,24 +691,24 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					0C0297A804AAE3EF03899D8D = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = HDY45LN42J;
 						ProvisioningStyle = Automatic;
 					};
 					5DDD7BA913A6E230647DE684 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = HDY45LN42J;
 						ProvisioningStyle = Automatic;
 					};
 					D130F3F633D588A5DDC34B83 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = HDY45LN42J;
 						ProvisioningStyle = Automatic;
 					};
 					E45F8947130D41F3CFA226CF = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = HDY45LN42J;
 						ProvisioningStyle = Automatic;
 						TestTargetID = 5DDD7BA913A6E230647DE684;
 					};
 					F7A882D2078409C78ACD2D31 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = HDY45LN42J;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -805,6 +816,7 @@
 				11F8BF2EFCD027C5EFDDEB09 /* SelectionActionBar.swift in Sources */,
 				840F88335ED2BBA992B41A0A /* SettingsView.swift in Sources */,
 				A9D6D8088F44DEBCD71952B7 /* SuggestionList.swift in Sources */,
+				685310C11E357C631D8B70E4 /* SyncSettingsCard.swift in Sources */,
 				1EBC03FC66686BA1369047BD /* UsageRing.swift in Sources */,
 				D050B2F865E1BC5582D3B174 /* WindowChrome.swift in Sources */,
 			);
@@ -892,6 +904,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Sources/QuireiOS/QuireiOS.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = Sources/QuireiOS/Info.plist;
@@ -919,6 +932,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sources/Quire/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = Quire;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -984,7 +998,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = HDY45LN42J;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -999,6 +1013,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				QUIRE_SYNC_SERVER_URL = "https://poker-rising-knife-tablet.trycloudflare.com";
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 6.0;
@@ -1091,7 +1106,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = HDY45LN42J;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -1113,6 +1128,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				QUIRE_SYNC_SERVER_URL = "https://poker-rising-knife-tablet.trycloudflare.com";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
@@ -1129,6 +1145,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sources/Quire/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = Quire;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1180,6 +1197,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Sources/QuireiOS/QuireiOS.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = Sources/QuireiOS/Info.plist;
@@ -1279,6 +1297,10 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = QuireAI;
 		};
+		0B43D64AEFDCB0E4F769CDF2 /* QuireSync */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = QuireSync;
+		};
 		1081DE1B6ACDFBC51D16C162 /* QuireDomain */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = QuireDomain;
@@ -1315,6 +1337,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 6A1425C77074FB90EE95287B /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
 			productName = SnapshotTesting;
+		};
+		4AC183E802E11B04B11F2462 /* QuireSync */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = QuireSync;
 		};
 		6221681A1732C653B167E7CC /* QuireDomain */ = {
 			isa = XCSwiftPackageProductDependency;

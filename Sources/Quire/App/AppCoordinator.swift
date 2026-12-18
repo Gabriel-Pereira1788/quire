@@ -6,6 +6,7 @@ import QuireDocuments
 import QuireDomain
 import QuirePersistence
 import QuireSettings
+import QuireSync
 
 /// Orchestrates the modules and the cross-module workflow:
 /// selection → AI action → proposal → review → apply (undoable).
@@ -16,6 +17,8 @@ final class AppCoordinator: ObservableObject {
     let store: DocumentListViewModel
     let assistant: AssistantViewModel
     let editor = EditorViewModel()
+    /// `nil` when documents don't live in a real folder (tests, previews).
+    let sync: SyncController?
 
     @Published var assistantVisible: Bool = UserDefaults.standard.object(forKey: "ui.assistantVisible") as? Bool ?? true {
         didSet { UserDefaults.standard.set(assistantVisible, forKey: "ui.assistantVisible") }
@@ -43,6 +46,11 @@ final class AppCoordinator: ObservableObject {
          settings: any AISettingsStoring = SystemAISettings()) {
         store = DocumentListViewModel(documents: documents)
         assistant = AssistantViewModel(configuration: settings, conversations: conversations)
+        if let repository = documents as? DocumentRepository {
+            sync = SyncController(library: store, directory: repository.directory, deviceName: "Mac")
+        } else {
+            sync = nil
+        }
         // Forward nested module changes so views observing the coordinator refresh.
         store.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
         assistant.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
@@ -54,6 +62,13 @@ final class AppCoordinator: ObservableObject {
                 self.assistant.bind(to: id)
             }
             .store(in: &bag)
+        if let sync {
+            sync.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &bag)
+            NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+                .sink { [weak sync] _ in sync?.appBecameActive() }
+                .store(in: &bag)
+            sync.apply()
+        }
     }
 
     var current: DocumentMeta? { store.selected }

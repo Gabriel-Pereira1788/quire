@@ -4,6 +4,7 @@ import AppKit
 import QuireAI
 import QuireDesignTokens
 import QuireSettings
+import QuireSync
 import SwiftUI
 
 struct SettingsView: View {
@@ -14,6 +15,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 18) {
             card { engines }
             card { claudeCode }
+            if let sync = model.sync { card { SyncSettingsCard(sync: sync) } }
             card { credentials }
             privacy
             actions

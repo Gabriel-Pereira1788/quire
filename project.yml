@@ -11,8 +11,11 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MACOSX_DEPLOYMENT_TARGET: "26.0"
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: HDY45LN42J
     CODE_SIGN_STYLE: Automatic
+    # quire-api both apps sync with, baked into Info.plist (QuireSyncServerURL). For now a
+    # Cloudflare quick tunnel to a dev Mac: when it restarts, update this and rebuild.
+    QUIRE_SYNC_SERVER_URL: https://poker-rising-knife-tablet.trycloudflare.com
 
 packages:
   QuireCore:
@@ -27,6 +30,8 @@ targets:
     platform: macOS
     sources:
       - path: Sources/Quire
+        excludes:
+          - Info.plist
     dependencies:
       - package: QuireCore
         product: QuireAssistant
@@ -46,6 +51,15 @@ targets:
         product: QuirePersistence
       - package: QuireCore
         product: QuireReview
+      - package: QuireCore
+        product: QuireSync
+    info:
+      path: Sources/Quire/Info.plist
+      properties:
+        # Lets the sync client reach a quire-api on this Mac or the local network over http.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        QuireSyncServerURL: $(QUIRE_SYNC_SERVER_URL)
     settings:
       base:
         PRODUCT_NAME: Quire
@@ -67,6 +81,11 @@ targets:
         # No App Sandbox: the assistant runs the author's own Claude Code CLI, which must
         # read its login and config from the real home folder (docs/adr/0008).
         com.apple.security.app-sandbox: false
+        # The sync account key lives in the person's private CloudKit database (ADR 0009).
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.quire.shared
+        com.apple.developer.icloud-services:
+          - CloudKit
 
   QuireTests:
     type: bundle.unit-test
@@ -108,10 +127,22 @@ targets:
         product: QuireReview
       - package: QuireCore
         product: QuireSettings
+      - package: QuireCore
+        product: QuireSync
+    entitlements:
+      path: Sources/QuireiOS/QuireiOS.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.quire.shared
+        com.apple.developer.icloud-services:
+          - CloudKit
     info:
       path: Sources/QuireiOS/Info.plist
       properties:
         CFBundleDisplayName: Quire
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        QuireSyncServerURL: $(QUIRE_SYNC_SERVER_URL)
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:
           UIColorName: LaunchBackground

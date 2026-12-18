@@ -18,5 +18,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidEnterBackground(_ scene: UIScene) {
         coordinator?.flush()
+        coordinator?.environment.sync?.syncNow()
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        coordinator?.environment.sync?.appBecameActive()
     }
 }

@@ -4,14 +4,18 @@
 
 import QuireAI
 import QuireSettings
+import QuireSync
 import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var settings: SettingsViewModel
+    var sync: SyncController?
     var onDone: () -> Void
 
     var body: some View {
         List {
+            if let sync { SyncSection(sync: sync) }
+
             Section {
                 ForEach(AIEngine.available) { engine in
                     Button {
@@ -75,6 +79,31 @@ struct SettingsView: View {
     }
 
     private var keyPlaceholder: String {
+        keyPlaceholderText
+    }
+}
+
+/// Sincronização: one switch; the server ships in the build. The account is the iCloud of this
+/// iPhone — the same as the Mac's — so there is nothing to sign in to.
+private struct SyncSection: View {
+    @ObservedObject var sync: SyncController
+
+    var body: some View {
+        Section {
+            Toggle("Sincronizar com o Mac", isOn: Binding(get: { sync.enabled },
+                                                       set: { sync.enabled = $0; sync.apply() }))
+                .accessibilityIdentifier("settings.syncEnabled")
+            Button("Sincronizar agora") { sync.syncNow() }.disabled(!sync.enabled)
+        } header: {
+            Text("Sincronização")
+        } footer: {
+            Text(sync.statusText + "\nUsa a conta do iCloud deste aparelho. Sem login.")
+        }
+    }
+}
+
+private extension SettingsView {
+    var keyPlaceholderText: String {
         if settings.envKeyPresent { return "Usando OPENROUTER_API_KEY" }
         return settings.hasStoredKey ? "•••••••• (salva no Keychain)" : "sk-or-v1-…"
     }

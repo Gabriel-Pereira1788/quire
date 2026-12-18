@@ -4,6 +4,7 @@
 
 import QuireDesignTokens
 import QuireDomain
+import QuireSync
 import SwiftUI
 
 struct LibrarySidebar: View {
@@ -42,9 +43,43 @@ struct LibrarySidebar: View {
             } else {
                 list
             }
+            if let sync = model.sync, sync.enabled { syncFooter(sync) }
         }
         .background(Q.Color.sidebar)
         .onChange(of: model.searchFocusRequest) { searchFocused = true }
+    }
+
+    private func syncFooter(_ sync: SyncController) -> some View {
+        Button { sync.syncNow() } label: {
+            HStack(spacing: Q.Space.s) {
+                Image(systemName: syncSymbol(sync.status))
+                Text(sync.statusText).lineLimit(1).truncationMode(.tail)
+                Spacer(minLength: 0)
+            }
+            .font(Q.Font.caption)
+            .foregroundStyle(isFailure(sync.status) ? Q.Color.notice : Q.Color.textSecondary)
+            .padding(.horizontal, Q.Space.l)
+            .frame(height: 30)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Hairline(color: Q.Color.border) }
+        .help("Sincronizar agora")
+        .accessibilityLabel("Sincronização: \(sync.statusText)")
+    }
+
+    private func syncSymbol(_ status: SyncEngine.Status) -> String {
+        switch status {
+        case .syncing: return "arrow.triangle.2.circlepath"
+        case .failed: return "exclamationmark.icloud"
+        case .off: return "icloud.slash"
+        case .idle: return "checkmark.icloud"
+        }
+    }
+
+    private func isFailure(_ status: SyncEngine.Status) -> Bool {
+        if case .failed = status { return true }
+        return false
     }
 
     private var header: some View {

@@ -41,7 +41,7 @@ extension AppCoordinator: LibraryViewControllerDelegate {
 
     func libraryDidRequestSettings(_ controller: LibraryViewController) {
         let viewModel = SettingsViewModel(settings: environment.settings)
-        let hosting = UIHostingController(rootView: SettingsView(settings: viewModel, onDone: {}))
+        let hosting = UIHostingController(rootView: SettingsView(settings: viewModel, sync: environment.sync, onDone: {}))
         let navigation = UINavigationController(rootViewController: hosting)
         hosting.rootView.onDone = { [weak self, weak navigation] in
             self?.environment.assistant.reloadProvider()

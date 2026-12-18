@@ -173,6 +173,39 @@ public final class DocumentListViewModel: ObservableObject {
         writeIndex()
     }
 
+    // MARK: Sync
+
+    /// Writes a document that arrived from another device: body to disk, metadata into the
+    /// index, search reindexed. Replaces a local copy with the same id or adds a new one.
+    /// The sync engine only calls this after deciding nothing local would be lost.
+    public func applySyncedDocument(_ meta: DocumentMeta, body: String) {
+        pendingSave[meta.id]?.cancel()
+        pendingSave[meta.id] = nil
+        var incoming = meta
+        incoming.snippet = Self.snippet(from: body)
+        bodies[meta.id] = body
+        writeBody(meta.id, body)
+        if let index = documents.firstIndex(where: { $0.id == meta.id }) {
+            documents[index] = incoming
+        } else {
+            let position = documents.firstIndex { $0.modified < incoming.modified } ?? documents.endIndex
+            documents.insert(incoming, at: position)
+            if selectedID == nil { selectedID = incoming.id }
+        }
+        writeIndex()
+        indexingQueue.addOperation { [searchIndex] in searchIndex.set(body, for: meta.id) }
+    }
+
+    /// A folder that arrived from another device: added, or renamed in place.
+    public func applySyncedFolder(_ folder: Folder) {
+        if let index = folders.firstIndex(where: { $0.id == folder.id }) {
+            folders[index] = folder
+        } else {
+            folders.append(folder)
+        }
+        writeFolders()
+    }
+
     // MARK: Private
 
     private func load() {

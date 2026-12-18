@@ -16,7 +16,9 @@ def run_scan(scheme:, destination:, name:)
     output_types: "junit",
     clean: false,
     skip_build: false,
-    xcargs: "-skipPackagePluginValidation"
+    # Tests need no signing; without this, the iCloud entitlement would demand
+    # provisioning profiles on CI machines.
+    xcargs: "-skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO"
   )
 end
 
